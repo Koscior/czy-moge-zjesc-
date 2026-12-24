@@ -1,0 +1,17 @@
+{
+  "name": "czy-moge-to-zjesc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && node test/serwer.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
