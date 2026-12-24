@@ -28,6 +28,9 @@ test('poprawka i mniejsza porcja nigdy nie są gorsze', () => {
   assert.equal(r.smaller(dish('Banan')), 'połowę');
   assert.equal(r.smaller(dish('Cola')), '');
 });
+test('grejpfrut odsyła do lekarza przy każdych limitach', () => {
+  assert.equal(v('Grejpfrut'), 'ask');
+});
 test('zamienniki istnieją', () => {
   const norm = s => s.toLowerCase();
   for (const d of r.D) for (const a of d.alt) assert.ok(r.D.some(x => [x.n, ...x.al].some(k => norm(k).split(' ').includes(a))), d.n + ': ' + a);

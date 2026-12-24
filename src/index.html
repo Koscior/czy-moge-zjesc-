@@ -66,7 +66,7 @@ dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap
 <div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3><p>Wypis, wyniki krwi, lista leków. Zdjęcia ostre, w dobrym świetle. Zakryj imię, nazwisko i PESEL.</p><label class="pick main"><input class="hide" id="labs" type="file" multiple accept="image/jpeg,image/png,image/webp">Dodaj zdjęcia wyników</label><p id="labst" role="status"></p><p class="small">Zdjęcia są wysyłane do Claude tylko do odczytania. Strona ich nie zapisuje.</p></div>
 <p id="proft"></p><form id="pf"></form></section>
 </main>
-<footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny czekają na sprawdzenie przez dietetyka, nie kieruj się nimi przy jedzeniu.</b> Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
+<footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny czekają na sprawdzenie przez dietetyka, nie kieruj się nimi przy jedzeniu.</b> Aplikacja podpowiada i ułatwia wybór, ale nie zastępuje porady. Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
 <script>
 /*REGULY*/
 </script>
@@ -80,7 +80,7 @@ const exact=q=>D.find(d=>d.keys.includes(norm(q)));
 function similar(q){q=norm(q);if(q.length<2)return[];
  return D.map(d=>[d,Math.min(...d.keys.map(k=>k.startsWith(q)?0:k.includes(' '+q)?1:q.length>3&&dist(q,k)<=Math.ceil(q.length/5)?2:
   q.length>3&&q.split(' ').some(w=>w.length>3&&k.split(' ').some(x=>x.length>3&&dist(w,x)<=(w.length>5?1:0)))?3:9))])
- .filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0])}
+ .filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])}
 
 const STATE={ok:'Można',mid:'Ostrożnie',no:'Nie',ask:'Nie wiadomo'};
 const pt=a=>[170+132*Math.sin(a*Math.PI/180),170-132*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(1)).join(' ');
@@ -98,13 +98,13 @@ function hints(){const q=$('q').value.trim(),m=q?similar(q):[];$('qst').hidden=t
 const pickd=d=>{const v=J(d).v;return`<button type="button" class="li" data-d="${D.indexOf(d)}"><span><b>${esc(d.n)}</b><small>${esc(d.por)}</small></span><span class="tag ${v}">${STATE[v]}</span></button>`};
 const drawHist=()=>{const h=hist.map(exact).filter(Boolean);$('histbox').hidden=!h.length;$('hist').innerHTML=h.map(pickd).join('')};
 function show(d,name,example){cur=d;const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
- const sum=!d?'Nie znam tej potrawy. Zapytaj lekarza lub dietetyka.':r.v==='no'?'Lepiej wybierz coś innego.':r.v==='ask'?(d.un?'Nie znam całego składu.':'Brakuje limitów w profilu.'):'Porcja: '+d.por+'.';
+ const sum=!d?'Nie znam tej potrawy. Zapytaj lekarza lub dietetyka.':r.v==='no'?'Lepiej wybierz coś innego.':r.v==='ask'?(d.flag?'Zapytaj lekarza lub farmaceutę, bo to zależy od leków.':d.un?'Nie znam całego składu.':'Brakuje limitów w profilu.'):'Porcja: '+d.por+'.';
  let fix='',alt='';
  if(d&&(r.v==='mid'||r.v==='no')){const half=smaller(d);if(d.fix){const x=judge(d.fix.x,d.flag);fix=`<div><h3>Jak to zmienić</h3><p>${d.fix.t}</p><p><span class="tag ${x.v}">Po zmianie: ${x.v==='mid'?'można małą porcję':WORD[x.v].toLowerCase()}</span></p></div>`}
   else if(half)fix=`<div><h3>Jak to zmienić</h3><p>Zjedz ${half} tej porcji.</p><p><span class="tag ok">Po zmianie: można</span></p></div>`
   const a=d.alt.map(k=>D.find(x=>x.keys.some(y=>y.split(' ').includes(norm(k))))).filter(x=>x&&x!==d&&['ok','mid'].includes(J(x).v));
   alt=`<div><h3>Co zamiast</h3>${a.length?`<div>${a.map(pickd).join('')}</div>`:'<p>Nie mam pewnego zamiennika. Nie pomijaj posiłku, zapytaj opiekuna lub dietetyka.</p>'}</div>`}
- $('res').innerHTML=plate(r.v,r.parts)+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">Wyliczone z limitów. Wartości robocze, przed sprawdzeniem przez dietetyka.</p>'}<p><b>${esc(sum)}</b></p>${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
+ $('res').innerHTML=plate(r.v,r.parts)+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">To podpowiedź wyliczona z limitów, a nie porada lekarska. Skonsultuj ją z lekarzem lub dietetykiem.</p>'}<p><b>${esc(sum)}</b></p>${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
  +`<div class="cols">${fix}${alt}${d&&!d.flag?`<div><h3>Ile jest w porcji</h3><dl>${[['Sól','sol'],['Potas','pot'],['Białko','bia'],['Węglowodany','cuk']].map(([n,k])=>`<div><dt>${n}</dt><dd><b>${show1(k,d.x[k])}</b>${lim[k]?` z ${show1(k,lim[k])} ${k==='cuk'?'na posiłek':'na dobę'}`:', brak limitu'}</dd></div>`).join('')}</dl><p class="small">To szacunek dla typowego przepisu.</p></div>`:''}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(d.own.join(', ')||'brak')}</p></div>`:''}${prof.alergie?`<div class="note"><h3>Alergie: ${esc(prof.alergie)}</h3><p>Aplikacja nie sprawdza alergii. Upewnij się, że nie ma ich w potrawie.</p></div>`:''}</div>`;
  first=!!example;if(example)return;
  $('res').scrollIntoView();$('verdict').focus({preventScroll:true});
