@@ -13,7 +13,7 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 - `src/dziennik.js`: licznik dnia i dzienniczek wagi.
 - `src/platform.js`: zapis profilu w przeglądarce, dyktowanie i połączenie z AI.
 - `src/sw.js`: praca bez internetu.
-- `netlify/functions/ai.mjs`: mały serwer `/api/ai`, który ukrywa klucz do Claude i wymaga kodu rodziny.
+- `netlify/functions/ai.mjs`: mały serwer `/api/ai`, który ukrywa klucz do OpenAI, wymaga kodu rodziny i pilnuje dziennego limitu zapytań.
 - `build.mjs`: składa folder `public/`.
 
 ## Skąd bierze się kolor
@@ -77,7 +77,14 @@ Podgląd działa pod adresem http://localhost:8787.
 
 1. Netlify: Add new project, Import an existing project, GitHub, wybierz to repozytorium. Ustawienia są w `netlify.toml`.
 2. Bez dalszych kroków działa wszystko oprócz AI.
-3. Aby włączyć AI, dodaj w Project configuration, Environment variables: `KLUCZ_CLAUDE` (klucz z Claude Console) oraz `KOD_RODZINY` (co najmniej 12 znaków). Potem opublikuj stronę ponownie. W Claude Console ustaw limit wydatków.
+3. Aby włączyć AI, dodaj w Project configuration, Environment variables:
+   - `OPENAI_API_KEY`: klucz z https://platform.openai.com/api-keys, zaznaczony jako „Contains secret values”,
+   - `KOD_RODZINY`: własne hasło, co najmniej 12 znaków,
+   - `LIMIT_DZIENNY` (opcjonalnie): liczba zapytań AI na dobę dla całej strony, domyślnie 50.
+
+   Potem opublikuj stronę ponownie i wpisz kod rodziny w aplikacji, w zakładce Profil. W OpenAI ustaw też miesięczny limit wydatków z opcją „Enforce a hard limit”: https://platform.openai.com/settings/organization/limits.
+
+AI (model `gpt-6.2-sol`) tylko wypisuje składniki, przepisuje dane ze zdjęć i rozmawia. Ocenę zawsze wydają stałe reguły.
 
 Darmowy plan Netlify ma 300 kredytów miesięcznie, a jedna publikacja głównej gałęzi kosztuje 15. Poprawki zbieraj więc na osobnej gałęzi: jej podglądy są darmowe. Po wyczerpaniu kredytów strona jest wstrzymana.
 

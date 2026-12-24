@@ -36,7 +36,7 @@ function dictation(){if(!SR)return null;const h={};let r;
 window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'ja'}:n==='sample'?(code()?sample:null):n==='dictation'?dictation():null};
 
 document.addEventListener('DOMContentLoaded',()=>{
- const $=i=>document.getElementById(i),st=$('kodst'),MSG={bad_code:'Kod się nie zgadza.',sampling_disabled:'Serwer AI nie jest jeszcze włączony.',offline:'Brak internetu. Spróbuj później.'};
+ const $=i=>document.getElementById(i),st=$('kodst'),MSG={bad_code:'Kod się nie zgadza.',sampling_disabled:'Serwer AI nie jest jeszcze włączony.',offline:'Brak internetu. Spróbuj później.',bad_key:'Kod jest dobry, ale OpenAI odrzuca klucz. Sprawdź OPENAI_API_KEY w Netlify.',no_model:'Kod jest dobry, ale klucz OpenAI nie ma dostępu do modelu.'};
  if(code())$('kod').value=code();
  $('kodf').onsubmit=async e=>{e.preventDefault();const k=$('kod').value.trim();
   if(!k){put('kod','');showAi();st.textContent='Funkcje AI są wyłączone.';return}

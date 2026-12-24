@@ -27,7 +27,7 @@ html:not(.ai) :is([data-go=chat],.ai-only,#f .pick){display:none}html:not(.ai) n
 :root{`);
 swap('<div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3>', '<div class="note ai-only"><h3>Najłatwiej: dodaj zdjęcia</h3>');
 swap('<form id="pf"></form></section>', `<form id="pf"></form>
-<p class="small">Profil jest zapisany tylko w tej przeglądarce. Zniknie po wyczyszczeniu jej danych. Czat wysyła treść profilu do Claude.</p>
+<p class="small">Profil jest zapisany tylko w tej przeglądarce. Zniknie po wyczyszczeniu jej danych. Czat wysyła treść profilu do OpenAI, a zdjęcia i nazwy nieznanych potraw też tam trafiają. Bez kodu rodziny nic nie jest wysyłane.</p>
 <form id="kodf" class="note"><h3>Funkcje AI</h3><p>Czat, zdjęcia i rozpoznawanie składu włączają się po wpisaniu kodu rodziny.</p><label for="kod">Kod rodziny</label><input id="kod" type="password" autocomplete="off" maxlength="80"><div class="row"><button>Zapisz kod</button></div><p id="kodst" role="status"></p></form></section>`);
 swap('<div id="histbox" hidden>', '<button type="button" id="install" hidden>Zainstaluj na telefonie</button><div id="histbox" hidden>');
 out('index.html', html);

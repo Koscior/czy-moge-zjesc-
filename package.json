@@ -8,10 +8,11 @@
     "dev": "npm run build && node test/serwer.mjs",
     "test": "npm run build && node --test test/*.test.mjs"
   },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
-  },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "openai": "^7.82.1"
   }
 }
