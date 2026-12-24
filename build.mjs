@@ -15,6 +15,7 @@ const swap = (from, to) => {
 
 const script = html.slice(html.indexOf('<script>{') + 8, html.lastIndexOf('</script>'));
 swap('<script>' + script + '</script>', '<script src="/app.js"></script>');
+swap('<script>\n/*REGULY*/\n</script>', '<script src="/reguly.js"></script>');
 swap(html.match(/<meta name="claude:search"[^>]*>/)[0], '<meta name="description" content="Sprawdź, czy danie pasuje do diety przy chorej wątrobie, nerkach i cukrzycy. Prototyp z przykładowymi ocenami.">\n<meta name="robots" content="noindex">');
 swap(html.match(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/)[0], `<meta name="theme-color" content="#7d1844">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/ikona-192.png"><link rel="apple-touch-icon" href="/ikona-180.png">
@@ -31,6 +32,7 @@ swap('<form id="pf"></form></section>', `<form id="pf"></form>
 swap('<div id="histbox" hidden>', '<button type="button" id="install" hidden>Zainstaluj na telefonie</button><div id="histbox" hidden>');
 out('index.html', html);
 out('app.js', script);
+out('reguly.js', read('src/reguly.js'));
 out('platform.js', read('src/platform.js'));
 out('manifest.webmanifest', JSON.stringify({
   id: '/', name: 'Czy mogę to zjeść?', short_name: 'Mogę zjeść?', lang: 'pl', start_url: '/', scope: '/', display: 'standalone',
@@ -52,7 +54,7 @@ out('_headers', `/*
   Cache-Control: no-cache
 `);
 
-const files = ['/', '/app.js', '/platform.js', '/manifest.webmanifest', '/figtree.woff2', '/figtree-ext.woff2', '/ikona-180.png', '/ikona-192.png', '/ikona-512.png'];
+const files = ['/', '/reguly.js', '/app.js', '/platform.js', '/manifest.webmanifest', '/figtree.woff2', '/figtree-ext.woff2', '/ikona-180.png', '/ikona-192.png', '/ikona-512.png'];
 const hash = createHash('sha256');
 for (const f of files) hash.update(readFileSync(new URL('public' + (f === '/' ? '/index.html' : f), import.meta.url)));
 out('sw.js', read('src/sw.js').replace('__WERSJA__', hash.digest('hex').slice(0, 12)).replace('__PLIKI__', JSON.stringify(files)));

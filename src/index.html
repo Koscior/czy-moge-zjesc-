@@ -32,6 +32,7 @@ main.w{padding-top:26px;padding-bottom:30px;display:grid;gap:20px}section{displa
 .org{display:grid;gap:14px}.org .r{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:start}
 .tag{border-radius:8px;padding:5px 6px;text-align:center;font-weight:600;font-size:16px;flex:none}
 .ok{background:var(--ok);color:#fff}.mid{background:var(--mid);color:#24101b}.no{background:var(--no);color:#fff}.ask{background:var(--ask);color:#fff}
+dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}dd{margin:0}
 .cols{display:grid;gap:18px}.cols>div{display:grid;gap:8px;align-content:start}
 .li{justify-content:space-between;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:12px 0;text-align:left;font-weight:400}.li b,.li small{display:block}.li small{font-size:16px}
 @media(min-width:680px){#res{grid-template-columns:320px minmax(0,1fr);align-items:center}.cols{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -65,83 +66,12 @@ main.w{padding-top:26px;padding-bottom:30px;display:grid;gap:20px}section{displa
 <div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3><p>Wypis, wyniki krwi, lista leków. Zdjęcia ostre, w dobrym świetle. Zakryj imię, nazwisko i PESEL.</p><label class="pick main"><input class="hide" id="labs" type="file" multiple accept="image/jpeg,image/png,image/webp">Dodaj zdjęcia wyników</label><p id="labst" role="status"></p><p class="small">Zdjęcia są wysyłane do Claude tylko do odczytania. Strona ich nie zapisuje.</p></div>
 <p id="proft"></p><form id="pf"></form></section>
 </main>
-<footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny i propozycje są przykładowe, nie kieruj się nimi przy jedzeniu.</b> Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
+<footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny czekają na sprawdzenie przez dietetyka, nie kieruj się nimi przy jedzeniu.</b> Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
+<script>
+/*REGULY*/
+</script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// Poziomy dla PODANEJ porcji: 0 mało, 1 umiarkowanie, 2 dużo. Kolejność: sól, potas, cukier i węglowodany, tłuszcz, białko.
-// Wartości robocze do sprawdzenia przez dietetyka.
-const D=[
-['Krem z pieczarek','mała miseczka',[1,1,1,1,0],'zupa pieczarkowa|pieczarkowa|zupa krem z pieczarek','ryba kalafior',['Bez kostki rosołowej i grzanek. Zamiast śmietany łyżka jogurtu.',[0,1,0,0,0]]],
-['Rosół z makaronem','mała miseczka',[1,1,1,1,0],'rosół|zupa rosół','kurczak ryż',['Ugotuj bez kostki rosołowej, zdejmij tłuszcz i daj mniej makaronu.',[0,1,0,0,0]]],
-['Barszcz czerwony','filiżanka',[1,2,1,0,0],'barszcz|barszcz wigilijny|barszcz z uszkami','kalafior ryba'],
-['Zupa pomidorowa','mała miseczka',[1,2,1,0,0],'pomidorowa|pomidorówka','kalafior kurczak'],
-['Żurek','mała miseczka',[2,1,1,2,1],'żur|żurek z kiełbasą','rosół jajko'],
-['Śledź solony','1 kawałek',[2,0,0,1,1],'śledź|śledzie|śledź w oleju|śledź w śmietanie','ryba jajko'],
-['Karp smażony','mały kawałek',[1,1,1,2,1],'karp|karp w panierce|smażony karp','ryba kurczak',['Upiecz bez panierki, z cytryną i koperkiem zamiast soli.',[0,0,0,0,1]]],
-['Ryba pieczona z ziołami','kawałek wielkości dłoni',[0,0,0,0,1],'ryba pieczona|pieczona ryba|dorsz pieczony|karp pieczony','kurczak'],
-['Pierogi z kapustą i grzybami','3 sztuki',[1,1,1,0,0],'pierogi wigilijne','ryba ryż',['Ugotuj zamiast smażyć, nie dosalaj i zjedz 2 sztuki.',[0,1,1,0,0]]],
-['Pierogi ruskie','3 sztuki',[1,1,1,1,0],'ruskie','jajko ryż',['Ugotuj zamiast smażyć, bez okrasy i dosalania.',[0,1,1,0,0]]],
-['Kapusta z grzybami','3 łyżki',[2,2,0,1,0],'kapusta z grochem|kapusta kiszona z grzybami','kalafior'],
-['Bigos','mała miseczka',[2,2,0,2,1],'bigos świąteczny','kurczak kalafior'],
-['Kotlet schabowy','mały kotlet',[1,0,1,2,1],'schabowy|schabowy z panierką','kurczak ryba',['Cienki schab uduś bez panierki, dopraw majerankiem zamiast soli.',[0,0,0,0,1]]],
-['Gotowana pierś z kurczaka','kawałek wielkości dłoni',[0,0,0,0,1],'kurczak gotowany|pierś z kurczaka|gotowany kurczak','ryba'],
-['Kiełbasa','1 kawałek',[2,1,0,2,1],'kiełbasa smażona|kiełbasa z grilla|kabanos|parówki','kurczak jajko'],
-['Jajko gotowane','1 sztuka',[0,0,0,0,1],'jajko|jajka|jajko na twardo|jajko na miękko','ryba'],
-['Ziemniaki gotowane','2 małe',[0,1,1,0,0],'ziemniaki|kartofle|ziemniaki z wody','ryż',['Obierz, pokrój w kostkę, ugotuj w dużej ilości wody i wodę odlej.',[0,0,1,0,0]]],
-['Ryż biały','3 łyżki',[0,0,0,0,0],'ryż|ryż gotowany','kalafior'],
-['Kalafior gotowany','kilka różyczek',[0,0,0,0,0],'kalafior','ryż'],
-['Sałatka jarzynowa','2 łyżki',[1,2,1,1,0],'sałatka warzywna|jarzynowa','jajko kalafior'],
-['Chleb z masłem','1 kromka',[1,0,1,0,0],'chleb|kanapka z masłem|bułka z masłem','jajko',['Wybierz chleb z mniejszą ilością soli i zjedz pół kromki.',[0,0,0,0,0]]],
-['Jabłko','pół małego jabłka',[0,0,0,0,0],'jabłka','herbata'],
-['Banan','1 sztuka',[0,2,2,0,0],'banany','jabłko'],
-['Kompot z suszu','szklanka',[0,2,2,0,0],'kompot|kompot wigilijny|susz','herbata'],
-['Herbata bez cukru','szklanka',[0,0,0,0,0],'gorzka herbata|herbata gorzka','jabłko'],
-['Cola','szklanka',[0,0,2,0,0],'coca cola|coca-cola|pepsi','herbata'],
-['Sernik','mały kawałek',[1,1,2,2,1],'ciasto serowe','jabłko'],
-['Makowiec','mały kawałek',[0,1,2,1,0],'ciasto z makiem','jabłko'],
-['Alkohol','każda ilość',[0,0,0,0,0],'wino|piwo|wódka|grzaniec|nalewka|likier|szampan|koniak|whisky','herbata',,'alk'],
-['Surowe ryby i owoce morza','każda ilość',[0,0,0,0,1],'ostrygi|sushi|tatar z łososia|surowa ryba|surowe owoce morza','ryba',,'raw'],
-['Karambola','każda ilość',[0,0,0,0,0],'carambola','jabłko borówki',,'kar'],
-['Sól potasowa','każda ilość',[0,2,0,0,0],'sól niskosodowa|sól z potasem','ryba',,'pot'],
-['Omlet','z 2 jajek, bez soli',[0,0,0,0,1],'omlet z jajek','ryba'],
-['Kanapka z jajkiem','pół kromki, bez soli',[0,0,0,0,1],'chleb z jajkiem','omlet'],
-['Owsianka','mała miseczka, na wodzie',[0,0,1,0,0],'płatki owsiane','omlet'],
-['Borówki','pół szklanki',[0,0,0,0,0],'borówki amerykańskie','jabłko'],
-['Krem z cukinii','miseczka, bez kostki rosołowej',[0,0,0,0,0],'zupa z cukinii','kalafior'],
-['Cukinia duszona','4 łyżki',[0,0,0,0,0],'cukinia','kalafior'],
-['Indyk duszony z marchewką','kawałek wielkości dłoni',[0,0,0,0,1],'indyk|indyk duszony|gulasz z indyka','ryba']
-].map(([n,por,l,al,alt,fix,flag])=>({n,por,l,al:al.split('|'),alt:alt.split(' '),fix,flag}));
-
-// Składniki do potraw spoza bazy: [sól, potas, cukier i węglowodany, tłuszcz, białko]. Wartości robocze.
-const I={'sól lub kostka rosołowa':[2,0,0,0,0],'sól potasowa':[0,2,0,0,0,'pot'],'ser żółty':[2,0,0,2,1],'ser biały':[0,0,0,0,1],'wędlina lub kiełbasa':[2,0,0,1,1],'boczek lub skwarki':[2,0,0,2,1],'kiszonki':[2,1,0,0,0],'oliwki lub kapary':[2,0,0,0,0],'sos sojowy':[2,0,0,0,0],'ryba solona lub wędzona':[2,0,0,1,1],
-'pieczarki lub grzyby':[0,1,0,0,0],'pomidory':[0,1,0,0,0],'koncentrat lub sos pomidorowy':[1,2,0,0,0],'ziemniaki':[0,1,1,0,0],'buraki':[0,1,0,0,0],'szpinak lub botwina':[0,2,0,0,0],'fasola, groch lub soczewica':[0,2,1,0,1],'suszone owoce':[0,2,2,0,0],'banan':[0,2,2,0,0],'awokado':[0,2,0,1,0],'orzechy lub mak':[0,2,0,1,0],'czekolada lub kakao':[0,2,2,1,0],
-'marchew, cukinia lub kalafior':[0,0,0,0,0],'kapusta':[0,1,0,0,0],'cebula lub czosnek':[0,0,0,0,0],'zioła':[0,0,0,0,0],'jabłko lub borówki':[0,0,0,0,0],
-'makaron':[0,0,1,0,0],'ryż':[0,0,1,0,0],'kasza':[0,0,1,0,0],'pieczywo':[1,0,1,0,0],'mąka, ciasto lub panierka':[0,0,1,0,0],'ciasto na pizzę':[1,0,2,0,0],'cukier, miód lub syrop':[0,0,2,0,0],
-'mięso chude lub drób':[0,0,0,0,1],'mięso tłuste':[0,0,0,2,1],'ryba':[0,0,0,0,1],'jajka':[0,0,0,0,1],'mleko lub jogurt':[0,1,0,0,0],'śmietana lub masło':[0,0,0,1,0],'olej, mała ilość':[0,0,0,0,0],'smażenie w głębokim tłuszczu':[0,0,0,2,0],
-'alkohol':[0,0,0,0,0,'alk'],'surowe mięso, ryba lub owoce morza':[0,0,0,0,1,'raw'],'karambola':[0,0,0,0,0,'kar'],'dzikie grzyby niewiadomego pochodzenia':[0,0,0,0,0,'dzi']};
-// Bierzemy najwyższy poziom składnika. Trzy składniki „umiarkowane” razem dają „dużo”.
-function mix(names){const a=names.map(n=>I[n]).filter(Boolean),l=[0,1,2,3,4].map(i=>{const m=Math.max(0,...a.map(x=>x[i]));return m===1&&i<4&&a.filter(x=>x[i]===1).length>2?2:m});return{l,flag:a.map(x=>x[5]).find(Boolean)}}
-
-const LIM=[['l_sol','sol'],['l_pot','pot'],['l_cuk','cuk'],['l_bia','bia']];
-let lim={sol:1,pot:1,cuk:1,bia:1};
-const RANK={ok:0,mid:1,ask:2,no:3},WORD={ok:'Można',mid:'Mało lub po zmianie',no:'Nie',ask:'Zapytaj lekarza'};
-const worst=a=>a.reduce((x,y)=>RANK[y]>RANK[x]?y:x,'ok');
-const BAN={alk:[['Wątroba','szkodzi wątrobie'],['Cukier','może nagle obniżyć cukier']],raw:[['Wątroba','ryzyko groźnego zakażenia']],pot:[['Nerki','może niebezpiecznie podnieść potas']],kar:[['Nerki','może być trująca przy chorych nerkach']],dzi:[['Wątroba','ryzyko zatrucia']]};
-
-// Stałe reguły: ta sama potrawa i ten sam profil dają zawsze tę samą odpowiedź. AI nie wydaje oceny.
-function judge(l,flag,unsure){
- if(BAN[flag])return{v:'no',parts:BAN[flag].map(([o,w])=>[o,'no',w])};
- const[s,p,c,f,b]=l;
- const part=(tests,good)=>{const hit=tests.filter(t=>t[0]);if(!hit.length)return['ok',good];const v=worst(hit.map(t=>t[0]));return[v,hit.filter(t=>t[0]===v).map(t=>t[1]).join(', ')]};
- const lv=(x,k,n)=>[x===2?'no':x&&!lim[k]?'ask':x?'mid':0,x===2?'dużo '+n:x&&!lim[k]?'brak limitu: '+n:'trochę '+n];
- const un=[unsure&&'ask','nieznany składnik'];
- const parts=[['Wątroba',...part([lv(s,'sol','soli'),[f===2&&'mid','dużo tłuszczu'],un],'mało soli i tłuszczu')],
-  ['Nerki',...part([lv(s,'sol','soli'),lv(p,'pot','potasu'),[b&&!lim.bia&&'ask','brak limitu białka'],un],'mało soli i potasu')],
-  ['Cukier',...part([lv(c,'cuk','cukru i węglowodanów'),un],'mało cukru')]];
- let v=worst(parts.map(x=>x[1]));if(v==='ok'&&!Object.values(lim).every(Boolean))v='ask';
- return{v,parts}}
-const J=d=>judge(d.l,d.flag,d.un);
-
 const norm=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return r[b.length]};
 const keys=d=>d.keys=[d.n,...d.al].map(norm);D.forEach(keys);
@@ -170,11 +100,12 @@ const drawHist=()=>{const h=hist.map(exact).filter(Boolean);$('histbox').hidden=
 function show(d,name,example){cur=d;const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
  const sum=!d?'Nie znam tej potrawy. Zapytaj lekarza lub dietetyka.':r.v==='no'?'Lepiej wybierz coś innego.':r.v==='ask'?(d.un?'Nie znam całego składu.':'Brakuje limitów w profilu.'):'Porcja: '+d.por+'.';
  let fix='',alt='';
- if(d&&(r.v==='mid'||r.v==='no')){if(d.fix){const x=judge(d.fix[1],d.flag);fix=`<div><h3>Jak to zmienić</h3><p>${d.fix[0]}</p><p><span class="tag ${x.v}">Po zmianie: ${x.v==='mid'?'można małą porcję':WORD[x.v].toLowerCase()}</span></p></div>`}
+ if(d&&(r.v==='mid'||r.v==='no')){const half=smaller(d);if(d.fix){const x=judge(d.fix.x,d.flag);fix=`<div><h3>Jak to zmienić</h3><p>${d.fix.t}</p><p><span class="tag ${x.v}">Po zmianie: ${x.v==='mid'?'można małą porcję':WORD[x.v].toLowerCase()}</span></p></div>`}
+  else if(half)fix=`<div><h3>Jak to zmienić</h3><p>Zjedz ${half} tej porcji.</p><p><span class="tag ok">Po zmianie: można</span></p></div>`
   const a=d.alt.map(k=>D.find(x=>x.keys.some(y=>y.split(' ').includes(norm(k))))).filter(x=>x&&x!==d&&['ok','mid'].includes(J(x).v));
   alt=`<div><h3>Co zamiast</h3>${a.length?`<div>${a.map(pickd).join('')}</div>`:'<p>Nie mam pewnego zamiennika. Nie pomijaj posiłku, zapytaj opiekuna lub dietetyka.</p>'}</div>`}
- $('res').innerHTML=plate(r.v,r.parts)+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">Ocena przykładowa z prototypu.</p>'}<p><b>${esc(sum)}</b></p>${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
- +`<div class="cols">${fix}${alt}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(d.own.join(', ')||'brak')}</p></div>`:''}${prof.alergie?`<div class="note"><h3>Alergie: ${esc(prof.alergie)}</h3><p>Aplikacja nie sprawdza alergii. Upewnij się, że nie ma ich w potrawie.</p></div>`:''}</div>`;
+ $('res').innerHTML=plate(r.v,r.parts)+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">Wyliczone z limitów. Wartości robocze, przed sprawdzeniem przez dietetyka.</p>'}<p><b>${esc(sum)}</b></p>${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
+ +`<div class="cols">${fix}${alt}${d&&!d.flag?`<div><h3>Ile jest w porcji</h3><dl>${[['Sól','sol'],['Potas','pot'],['Białko','bia'],['Węglowodany','cuk']].map(([n,k])=>`<div><dt>${n}</dt><dd><b>${show1(k,d.x[k])}</b>${lim[k]?` z ${show1(k,lim[k])} ${k==='cuk'?'na posiłek':'na dobę'}`:', brak limitu'}</dd></div>`).join('')}</dl><p class="small">To szacunek dla typowego przepisu.</p></div>`:''}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(d.own.join(', ')||'brak')}</p></div>`:''}${prof.alergie?`<div class="note"><h3>Alergie: ${esc(prof.alergie)}</h3><p>Aplikacja nie sprawdza alergii. Upewnij się, że nie ma ich w potrawie.</p></div>`:''}</div>`;
  first=!!example;if(example)return;
  $('res').scrollIntoView();$('verdict').focus({preventScroll:true});
  if(d){hist=[d.n,...hist.filter(x=>x!==d.n)].slice(0,8);drawHist();save('history',{n:hist})}}
@@ -183,7 +114,7 @@ function show(d,name,example){cur=d;const r=d?J(d):{v:'ask',parts:[]};go('check'
 const M=[['Śniadanie',['Omlet+Herbata bez cukru','Kanapka z jajkiem+Herbata bez cukru','Owsianka']],['Drugie śniadanie',['Jabłko','Borówki']],
 ['Obiad',['Krem z cukinii+Ryba pieczona z ziołami+Ryż biały','Indyk duszony z marchewką+Ryż biały','Gotowana pierś z kurczaka+Kalafior gotowany+Ryż biały']],
 ['Kolacja',['Omlet+Cukinia duszona','Ryba pieczona z ziołami+Kalafior gotowany','Kanapka z jajkiem']],['Mała przekąska przed snem',['Kanapka z jajkiem','Owsianka']]];
-function meals(){$('mres').innerHTML=M.map(([t,o],i)=>{const good=o.map(x=>x.split('+').map(exact)).filter(ds=>ds.every(d=>['ok','mid'].includes(J(d).v)));
+function meals(){$('mres').innerHTML=M.map(([t,o],i)=>{const good=o.map(x=>x.split('+').map(exact)).filter(ds=>ds.every(d=>['ok','mid'].includes(J(d).v))&&['ok','mid'].includes(judge(plus(ds.map(d=>d.x)),0,0,1).v));
  const ds=good[(rot[i]||0)%good.length];
  return`<div class="meal"><div class="top"><h3>${t}</h3>${good.length>1?`<button type="button" data-rot="${i}">Coś innego</button>`:''}</div>${ds?ds.map(pickd).join(''):'<p class="note">Najpierw uzupełnij limity od lekarza w profilu.</p>'}</div>`}).join('')}
 
@@ -211,7 +142,7 @@ function drawIng(on){$('ingp').textContent=pend.n+'. Odznacz to, czego nie ma. D
  $('add').innerHTML='<option value="">Wybierz składnik</option>'+Object.keys(I).filter(x=>!pend.ing.includes(x)).map(x=>`<option>${x}</option>`).join('');
  $('other').hidden=!pend.oth.length;$('other').textContent='Tych składników nie umiem ocenić: '+pend.oth.join(', ')+'. Dlatego nie dostaniesz zielonej odpowiedzi.'}
 const checked=()=>pend.ing.filter((_,i)=>$('ing'+i).checked);
-const addOwn=o=>{const{l,flag}=mix(o.ing),d={n:o.n,por:'mała porcja',l,al:[],alt:['ryba','kurczak'],flag,un:!!o.oth?.length||!o.ing.length,own:o.ing};keys(d);const i=D.findIndex(x=>x.own&&x.keys[0]===d.keys[0]);i<0?D.push(d):D[i]=d;return d};
+const addOwn=o=>{const{x,flag}=mix(o.ing),d={n:o.n,por:'typowa porcja',x,al:[],alt:['ryba','kurczak'],flag,un:!!o.oth?.length||!o.ing.length,own:o.ing};keys(d);const i=D.findIndex(x=>x.own&&x.keys[0]===d.keys[0]);i<0?D.push(d):D[i]=d;return d};
 
 const G=[
 ['Dzienne limity od lekarza',[['l_sol','Sól (g na dobę)','n'],['l_bia','Białko (g na dobę)','n'],['l_pot','Potas (mg na dobę)','n'],['l_cuk','Węglowodany (g na posiłek)','n']]],
@@ -221,11 +152,11 @@ const G=[
 ['Cukrzyca i osoba',[['cukrzyca','Typ cukrzycy',['Nie wiem','Typ 1','Typ 2','Inna']],['insulina','Insulina',['Nie wiem','Nie','Tak']],['wiek','Wiek','n'],['waga','Waga (kg)','n']]]];
 const F=G.flatMap(g=>g[1]);
 $('pf').innerHTML=G.map(([t,fs])=>`<fieldset><legend>${t}</legend>${fs.map(([i,l,k])=>`<div class="f${k==='a'?' wide':''}" id="w-${i}"><label for="p-${i}">${l}</label>${Array.isArray(k)?`<select id="p-${i}">${k.map(o=>`<option>${o}</option>`).join('')}</select>`:k==='a'?`<textarea id="p-${i}" maxlength="4000"></textarea>`:`<input id="p-${i}" ${k==='d'?'type="date"':`type="text" maxlength="40" inputmode="decimal"`}>`}<span id="h-${i}"></span></div>`).join('')}</fieldset>`).join('')+'<div class="stack"><button class="main" id="save">Zapisz profil</button><p id="pst" role="status"></p></div>';
-const num=s=>{const m=String(s??'').replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:NaN},has=k=>prof[k]&&prof[k]!=='Nie wiem',empty=()=>!F.some(([k])=>has(k));
-function setLim(){const sample=ready==='ok'&&empty();for(const[k,s]of LIM)lim[s]=sample||num(prof[k])>0?1:0;
+const has=k=>prof[k]&&prof[k]!=='Nie wiem',empty=()=>!F.some(([k])=>has(k));
+function setLim(){const sample=ready==='ok'&&empty();const odd=[];for(const[k,s]of LIM){lim[s]=sample?SAMPLE[s]:limitOf(s,prof[k]);if(!lim[s]&&has(k))odd.push(F.find(f=>f[0]===k)[1])}
  const k=num(prof.potas);
  const bad=k>=6||k<3;$('labalert').hidden=!bad;$('labalert').textContent=bad?`Zapisany potas to ${prof.potas} mmol/l. To może być groźne dla serca. Jeśli lekarz nie zna jeszcze tego wyniku, skontaktuj się z nim od razu, a przy osłabieniu, kołataniu serca lub duszności dzwoń na 112.`:'';
- $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':sample?'Profil jest pusty, więc aplikacja działa na przykładowych limitach.':'')+' W prototypie ocena sprawdza tylko, czy limit jest podany. Nie przelicza jeszcze liczb, wyników ani leków.'}
+ $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':sample?`Profil jest pusty, więc aplikacja liczy na przykładowych limitach: sól ${SAMPLE.sol} g, potas ${SAMPLE.pot} mg i białko ${SAMPLE.bia} g na dobę, węglowodany ${SAMPLE.cuk} g na posiłek. To nie są zalecenia.`:'')+(odd.length?' Sprawdź liczbę i jednostkę: '+odd.join(', ')+'. Ta wartość wygląda na pomyłkę, więc jej nie używam.':'')+' Ocena porównuje jedną porcję z limitami. Nie sumuje całego dnia i nie uwzględnia wyników badań ani leków.'}
 const fill=()=>{setLim();for(const[k,,t]of F)if(!dirty.has('p-'+k))$('p-'+k).value=prof[k]||(Array.isArray(t)?t[0]:'')};
 const save=(k,v)=>store?.[k]?.set(v).catch(()=>{});
 
