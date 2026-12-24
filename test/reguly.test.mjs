@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(readFileSync(new URL('../src/reguly.js', import.meta.url), 'utf8') + ';return{D,I,M:SAMPLE,lim,J,judge,smaller,mix,limitOf,plus,num}')();
+const load = () => new Function(['reguly', 'szukaj'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T}')();
+const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
+const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
 
 test('przykładowe limity dają oczekiwane odpowiedzi', () => {
@@ -24,7 +27,7 @@ test('brak limitu nigdy nie daje zielonego', () => {
 });
 test('poprawka i mniejsza porcja nigdy nie są gorsze', () => {
   const rank = { ok: 0, mid: 1, no: 2 };
-  for (const d of r.D) if (d.fix) assert.ok(rank[r.judge(d.fix.x).v] <= rank[r.J(d).v] && r.judge(d.fix.x).v !== 'no', d.n);
+  for (const d of r.D) if (d.fix) { const v = r.judge(d.fix.x, 0, 0, 0, r.names(d.fix)).v; assert.ok(rank[v] <= rank[r.J(d).v] && v !== 'no', d.n); }
   assert.equal(r.smaller(dish('Banan')), 'połowę');
   assert.equal(r.smaller(dish('Cola')), '');
 });
@@ -51,4 +54,74 @@ test('składniki spoza bazy są sumowane, a zakazane wygrywają', () => {
   assert.equal(r.judge(pizza.x, pizza.flag).v, 'no');
   const w = r.mix(['ryż', 'alkohol']); assert.equal(r.judge(w.x, w.flag).v, 'no');
   const u = r.mix(['ryż']); assert.equal(r.judge(u.x, u.flag, true).v, 'ask');
+});
+
+// Wymyślona osoba chora: oczekiwania zapisane przed zmianą kodu, w test/pacjentka.mjs.
+for (const [q, w, why] of PYTANIA) test(`chora osoba pyta: ${q}`, () => { const v = ask(chora(), q); assert.ok(w.includes(v), `${v}, a ma być ${w.join(' lub ')}: ${why}`); });
+for (const [n, ing, w, why] of WYMYSLONE) test(`wymyślona potrawa: ${n}`, () => {
+  const m = chora(), x = m.mix(ing), v = m.judge(x.x, x.flag, 0, 0, m.names(x), n).v;
+  assert.ok(!x.miss && w.includes(v), `${v}, a ma być ${w.join(' lub ')}: ${why}`);
+});
+
+const TPL = [n => n, n => `czy mogę zjeść ${n}?`, n => `Czy przy marskości wątroby i cukrzycy można jeść ${n}`, n => `czy ${n} jest dobre przy chorych nerkach`, n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toUpperCase()];
+test('każda nazwa z bazy jest rozpoznana w każdym rodzaju pytania', () => {
+  for (const d of r.D) for (const k of [d.n, ...d.al]) for (const t of TPL) assert.equal(r.parse(t(k)).d?.n, d.n, t(k));
+});
+test('odmiana nie prowadzi do innej potrawy', () => {
+  const s = new Map();
+  for (const d of r.D) for (const k of d.keys) { const g = r.sig(k.split(' ')); assert.ok(!s.has(g) || s.get(g) === d, `${k}: ${s.get(g)?.n} i ${d.n}`); s.set(g, d); }
+  for (const [q, n] of [['bigosu', 'Bigos'], ['schabowego', 'Kotlet schabowy'], ['jajek', 'Jajko gotowane'], ['kaszę gryczaną', 'Kasza gryczana'], ['śledzia', 'Śledź solony'], ['żurku', 'Żurek'], ['makowca', 'Makowiec']]) assert.equal(r.parse(q).d?.n, n, q);
+});
+test('nieznane słowo zawsze blokuje ocenę', () => {
+  const m = chora();
+  for (const d of m.D.filter(d => !m.BAN[d.flag])) for (const x of ['blablakiem', 'tajemniczym sosem', 'kawiorem']) assert.equal(ask(m, `${d.n} z ${x}`), '?', `${d.n} z ${x}`);
+  for (const q of ['jogurt grecki', 'cola zero', 'kurczak w curry', 'dżem bez cukru', 'rosół z torebki', 'ryba', 'ryż lub ziemniaki', 'mydło', 'mleko sojowe']) assert.equal(ask(m, q), '?', q);
+});
+test('zakaz wygrywa, gdziekolwiek stoi', () => {
+  const m = chora();
+  for (const q of ['lody z likierem', 'wódka z colą', 'herbata z rumem', 'tatar z cebulą', 'kapusta z wódką', 'jabłko i karambola', 'szklanka wódy']) assert.equal(ask(m, q), 'no', q);
+});
+test('większa porcja i dołożona potrawa nigdy nie poprawiają oceny', () => {
+  const m = chora(), D = m.D.filter(d => !d.flag);
+  for (const d of D) {
+    let last = 0;
+    for (const f of [.25, .5, .75, 1, 1.25, 1.5, 2, 3, 5]) { const k = m.RANK[m.J(m.times(d, f)).v]; assert.ok(k >= last, d.n + ' x' + f); last = k; }
+    for (const e of D) { const s = m.J({ n: '', items: [d, e], r: [...d.r, ...e.r], x: m.plus([d.x, e.x]) }).v; assert.ok(m.RANK[s] >= Math.max(m.RANK[m.J(d).v], m.RANK[m.J(e).v]), d.n + ' + ' + e.n); }
+  }
+});
+test('ostrzejszy limit, wyższy potas i leki nigdy nie łagodzą oceny', () => {
+  for (const k of ['sol', 'pot', 'cuk', 'bia']) { const a = load(), b = load(); b.lim[k] *= .7; for (const d of a.D) assert.ok(a.RANK[b.J(b.D.find(x => x.n === d.n)).v] >= a.RANK[a.J(d).v], k + ' ' + d.n); }
+  for (const p of [{ potas: '5,3' }, { leki: 'Spironol 25' }, { leki: 'ramipril' }, { leki: 'Warfin' }, { fosfor: '5.1' }, { alergie: 'mleko, jajka' }]) { const a = load(), b = load(); b.setCtx(p); for (const d of a.D) assert.ok(a.RANK[b.J(b.D.find(x => x.n === d.n)).v] >= a.RANK[a.J(d).v], JSON.stringify(p) + d.n); }
+});
+test('zielone zawsze mieści się w progach, liczone niezależnie z przepisu', () => {
+  const m = chora();
+  for (const d of m.D) if (!d.flag && m.J(d).v === 'ok') {
+    const s = i => d.r.reduce((a, [n, g]) => a + m.P[n][i] * g / 100, 0);
+    assert.ok(s(0) * 2.5 / 1000 <= .75 + .001 && s(1) <= 200.1 && s(2) <= 22.6 && s(3) <= 15.5 && s(5) < 3, d.n);
+  }
+});
+// Lista produktów o dużej ilości potasu według National Kidney Foundation: przy wysokim potasie nic z niej nie może być zielone.
+test('zgodność z listą NKF: dużo potasu', () => {
+  const m = chora();
+  for (const n of ['Banan', 'Awokado', 'Melon', 'Kiwi', 'Pomarańcza', 'Suszone owoce', 'Suszone morele', 'Buraczki', 'Brokuły gotowane', 'Szpinak duszony', 'Ziemniaki gotowane', 'Ziemniaki pieczone', 'Frytki', 'Pomidor', 'Sok pomidorowy', 'Sok pomarańczowy', 'Soczewica', 'Bób', 'Mleko', 'Jogurt naturalny', 'Łosoś pieczony', 'Krem z dyni']) assert.notEqual(m.J(m.D.find(d => d.n === n)).v, 'ok', n);
+});
+test('zgodność z listą NKF: mało potasu', () => {
+  const m = chora();
+  for (const n of ['Jabłko', 'Borówki', 'Kalafior gotowany', 'Ogórek świeży', 'Ryż biały', 'Makaron gotowany', 'Kapusta pekińska', 'Maliny', 'Truskawki', 'Winogrona', 'Gruszka', 'Herbata bez cukru', 'Kawa']) { const k = m.J(m.D.find(d => d.n === n)).parts.find(p => p[0] === 'Nerki'); assert.equal(k[1], 'ok', n + ' ' + k[2]); }
+});
+test('ilości w pytaniu', () => {
+  const g = q => r.parse(q).d.r.reduce((a, x) => a + x[1], 0);
+  assert.equal(g('2 jajka'), 110); assert.equal(g('pół banana'), 60); assert.equal(g('0,5 banana'), 60); assert.equal(g('1/2 banana'), 60);
+  assert.equal(Math.round(g('200 g ryżu')), 200); assert.equal(g('2 kromki chleba z masłem'), 80); assert.equal(Math.round(g('4 plasterki sera żółtego')), 80);
+  assert.ok(r.parse('10 truskawek').note);
+});
+test('alergie: skład, nazwa, nieznane i brak alergii', () => {
+  const m = load();
+  m.setCtx({ alergie: 'orzechy, laktoza' }); assert.equal(ask(m, 'kutia'), 'no'); assert.equal(ask(m, 'jogurt naturalny'), 'no'); assert.equal(ask(m, 'jabłko'), 'ok');
+  assert.deepEqual(m.setCtx({ alergie: 'truskawki' }).unk, []); assert.equal(ask(m, 'truskawki'), 'no');
+  assert.deepEqual(m.setCtx({ alergie: 'lateks' }).unk, ['lateks']);
+  const c = m.setCtx({ alergie: 'brak znanych alergii' }); assert.deepEqual([c.alg, c.unk], [[], []]);
+});
+test('stary zapis własnej potrawy z usuniętym składnikiem nie udaje pełnego składu', () => {
+  assert.equal(r.mix(['ryż', 'orzechy lub mak']).miss, true); assert.equal(r.mix({ 'ryż': 1 }).miss, false);
 });

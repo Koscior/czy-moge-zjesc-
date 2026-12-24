@@ -8,6 +8,7 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 
 - `src/index.html`: cały ekran.
 - `src/reguly.js`: skład produktów, przepisy na porcje i stałe reguły. Kolor zawsze liczą reguły, nigdy AI.
+- `src/szukaj.js`: rozumienie pytania: odmiana, ilości, całe posiłki, „bez soli”.
 - `src/platform.js`: zapis profilu w przeglądarce, dyktowanie i połączenie z AI.
 - `src/sw.js`: praca bez internetu.
 - `netlify/functions/ai.mjs`: mały serwer `/api/ai`, który ukrywa klucz do Claude i wymaga kodu rodziny.
@@ -17,15 +18,32 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 
 Dla każdej porcji aplikacja sumuje sól, potas, węglowodany, tłuszcz i białko składników (dane USDA SR28), a potem porównuje je z limitami z profilu:
 
-| | można | mało lub po zmianie | nie |
-|---|---|---|---|
-| sól, potas (limit na dobę) | do 15% | do 30% | powyżej 30% |
-| węglowodany (limit na posiłek) | do 50% | do 100% | powyżej 100% |
-| białko (limit na dobę) | do 45% | powyżej 45% | nigdy samo |
-| cukier dodany | poniżej 3 g | poniżej 10 g | od 10 g |
-| tłuszcz | do 15 g | powyżej 15 g | nigdy sam |
+| jedna potrawa | można | mało lub po zmianie | nie | skąd |
+|---|---|---|---|---|
+| sól (limit na dobę) | do 15% | do 30% | powyżej 30% | FDA: do 5% to mało, od 20% dużo w porcji |
+| potas (limit na dobę) | do 15% | do 30% | powyżej 30% | jak wyżej |
+| potas, gdy wynik ponad 5,0 mmol/l albo leki go podnoszą | do 10% | do 20% | powyżej 20% | NKF: od 200 mg w porcji to dużo |
+| węglowodany (limit na posiłek) | do 50% | do 100% | powyżej 100% | wartość robocza |
+| białko (limit na dobę) | do 45% | powyżej 45% | nigdy samo | EASL: nie ograniczać białka przy marskości |
+| szybki cukier (dodany lub z soku) | poniżej 3 g | poniżej 10 g | od 10 g | ADA: słodkie napoje i soki zastąpić wodą, liczby robocze |
+| tłuszcz | do 15 g | powyżej 15 g | nigdy sam | wartość robocza |
 
-Progi są w `T`, `FAT` i `SUGAR` w `src/reguly.js`. Bez podanego limitu odpowiedź brzmi „Zapytaj lekarza”. Aplikacja nie sumuje całego dnia i nie uwzględnia wyników badań ani leków.
+Dokładne granice procentowe są robocze. Zalecenia podają limity na dobę i to, co uznać za dużo w porcji, ale nie podają gotowych progów dla aplikacji.
+
+- **Cały posiłek** („schabowy z ziemniakami i mizerią”): części są sumowane. Sól i potas do 35% można, powyżej 50% nie (przy wysokim potasie 25% i 40%). Całość nigdy nie dostaje lepszej oceny niż jej najgorsza część.
+- **Zawsze „nie”**: alkohol, surowe mięso, ryby i jajka, karambola, sól potasowa, niepewne grzyby, składnik z listy alergii.
+- **Zawsze „zapytaj lekarza”**: grejpfrut, zioła i suplementy, piwo bezalkoholowe, brak limitu w profilu, nieznany składnik.
+- **Najwyżej „mało”**: kiełbasa, wędlina, boczek, pasztet, ser topiony i cola (dodane fosforany), szpinak, brokuły i kapusta przy warfarynie, ponad 200 mg fosforu przy wyniku powyżej 4,5 mg/dl.
+- **Nieznane słowo o jedzeniu blokuje ocenę.** Aplikacja pyta o składniki, zamiast zgadywać.
+- Warzywa w zupach, sosach i pieczone liczymy jak surowe, bo potas nie ucieka z odlaną wodą.
+
+Progi są w `T`, `FAT`, `SUGAR` i `PHOS` w `src/reguly.js`, a rozumienie pytań w `src/szukaj.js`. Aplikacja nie sumuje całego dnia i nie liczy płynów.
+
+Źródła: [KDIGO 2024](https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf) (sól poniżej 5 g, białko 0,8 g/kg, przy skłonności do wysokiego potasu mniej żywności przetworzonej), [EASL, żywienie w chorobach wątroby](https://pmc.ncbi.nlm.nih.gov/articles/PMC6657019) (białko co najmniej 1,2 g/kg, około 5 g soli przy wodobrzuszu), [BSG/BASL, wodobrzusze](https://pmc.ncbi.nlm.nih.gov/articles/PMC7788190) (sól 5 do 6,5 g, ograniczenie płynów tylko przy sodzie poniżej 125), [NKF, potas](https://www.kidney.org/kidney-topics/potassium-your-ckd-diet), [FDA, etykiety](https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label), [ADA 2026](https://education.weitzmaninstitute.org/sites/default/files/course/2025-12/Facilitating%20Positive%20Health%20Behaviors%20and%20Well-being%20to%20Improve%20Health%20Outcomes%20-%20Standards%20of%20Care%20in%20Diabetes-2026.pdf), [USDA, potas w ziemniakach](https://www.ars.usda.gov/news-events/news/research-news/2008/potassium-and-potato-preparation/).
+
+## Testy na wymyślonej osobie
+
+`test/pacjentka.mjs` opisuje fikcyjną osobę (72 lata, marskość z wodobrzuszem, eGFR 38, cukrzyca z insuliną, potas 5,3, spironolakton, uczulenie na orzechy), pytania i wymyślone potrawy z oczekiwanymi ocenami. Potwierdzają zgodność z zapisanymi regułami, a nie to, że reguły są dobre dla konkretnej osoby. To może ocenić tylko lekarz lub dietetyk.
 
 ## Uruchomienie
 
