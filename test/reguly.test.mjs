@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(['reguly', 'szukaj', 'leki'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile}')();
+const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,WORD,setDay:x=>{today=x}}')();
 const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
 const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
@@ -142,4 +142,23 @@ test('leki: pora, spóźnienie, północ i odhaczanie', () => {
 test('leki: godziny i plik kalendarza', () => {
   assert.deepEqual(r.cleanTimes(['20:00', '8', '8.00', '25:00', '', 'x']), ['08:00', '20:00']);
   const f = r.icsFile(['08:00', '20:00'], new Date(2026, 11, 24)); assert.equal(f.match(/BEGIN:VEVENT/g).length, 2); assert.ok(f.includes('DTSTART:20261224T080000\r\n') && f.includes('RRULE:FREQ=DAILY') && f.includes('TRIGGER:PT0M'));
+});
+
+test('licznik dnia: suma, nieznany skład i zaostrzenie oceny', () => {
+  const m = load(), g = n => m.D.find(d => d.n === n), now = new Date(2026, 11, 24, 9, 5), l = [m.eaten(g('Jajko gotowane'), now), m.eaten(m.times(g('Banan'), 2), now), m.eaten(g('Alkohol'), now), m.eaten({ n: 'coś', un: 1, r: [], x: {} }, now)], t = m.dayTotal(l);
+  assert.equal(l[0].t, '09:05'); assert.ok(Math.abs(t.x.pot - (g('Jajko gotowane').x.pot + 2 * g('Banan').x.pot)) < .1); assert.deepEqual(t.unknown, ['Alkohol', 'Coś']);
+  assert.equal(v('Jajko gotowane', m), 'ok'); m.setDay({ sol: 4.95, pot: 0 }); assert.equal(v('Jajko gotowane', m), 'mid'); assert.equal(v('Jabłko', m), 'ok'); assert.equal(v('Woda', m), 'ok'); assert.equal(v('Bigos', m), 'no');
+  for (const day of [{ sol: 3, pot: 1500 }, { sol: 9, pot: 9000 }]) for (const d of r.D) { m.setDay(day); const a = m.J(g(d.n)).v; assert.ok(m.RANK[a] >= m.RANK[r.J(d).v], d.n); }
+});
+test('waga: szybkie zmiany i zwykłe wahania', () => {
+  const w = o => r.weightNote(o).level;
+  assert.equal(w({ '2026-12-20': 68, '2026-12-24': 70 }), 'up');
+  assert.equal(w({ '2026-12-19': 69.5, '2026-12-21': 68, '2026-12-24': 70.1 }), 'up');
+  assert.equal(w({ '2026-12-20': 68, '2026-12-24': 69.5 }), '');
+  assert.equal(w({ '2026-12-20': 70, '2026-12-23': 68 }), 'down');
+  assert.equal(w({ '2026-12-17': 70, '2026-12-24': 67.5 }), '');
+  assert.equal(w({ '2026-12-01': 60, '2026-12-24': 70 }), '');
+  assert.equal(w({ '2026-12-30': 68, '2027-01-02': 70.5 }), 'up');
+  assert.equal(w({ '2026-12-24': 70 }), '');
+  assert.deepEqual(Object.keys(r.recent({ '2026-11-01': 1, '2026-12-24': 2, '2026-12-01': 3 }, new Date(2026, 11, 24))), ['2026-12-01', '2026-12-24']);
 });

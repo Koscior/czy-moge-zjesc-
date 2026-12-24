@@ -451,9 +451,9 @@ function judge(x,flag,unsure,whole,names=[],name=''){
  return{v,parts}}
 const names=d=>(d.r||[]).map(a=>a[0]);
 // Kilka potraw naraz: liczy się suma, ale żadna część nie może dostać lepszej oceny niż osobno.
-function J(d){
+function J0(d){
  if(!d.items)return judge(d.x,d.flag,d.un,0,names(d),d.n);
- const all=judge(d.x,0,0,1,names(d),d.n),each=d.items.map(i=>[i,J(i)]),org=[...new Set([all,...each.map(e=>e[1])].flatMap(q=>q.parts.map(p=>p[0])))];
+ const all=judge(d.x,0,0,1,names(d),d.n),each=d.items.map(i=>[i,J0(i)]),org=[...new Set([all,...each.map(e=>e[1])].flatMap(q=>q.parts.map(p=>p[0])))];
  const parts=org.map(o=>{const a=all.parts.find(p=>p[0]===o)||[o,'ok',''],e=each.map(([i,q])=>[i,q.parts.find(p=>p[0]===o)]).filter(q=>q[1]).sort((a,b)=>RANK[b[1][1]]-RANK[a[1][1]])[0];
   return e&&RANK[e[1][1]]>RANK[a[1]]?[o,e[1][1],e[0].n+': '+e[1][2]]:a});
  return{v:worst([all.v,...each.map(e=>e[1].v)]),parts}}

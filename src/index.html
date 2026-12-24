@@ -41,10 +41,13 @@ dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap
 #pf{display:grid;gap:26px}fieldset{border:0;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}legend{font-weight:800;font-size:22px;margin-bottom:12px;padding:0}
 .f{display:grid;gap:5px}.f.wide{grid-column:1/-1}.f label{font-weight:600}.f span{font-size:16px}.f.new input,.f.new select,.f.new textarea{border:3px solid var(--mid)}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}.opt.amt{grid-template-columns:minmax(0,1fr) 140px}.opt input{width:28px;height:28px;min-height:0;accent-color:var(--beet)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}.bar i.mid{background:var(--mid)}.bar i.no{background:var(--no)}
+#paper{display:grid;gap:16px}#day .opt,#wlist .opt{padding:6px 0}#paper table{border-collapse:collapse;width:100%;font-size:16px}#paper th,#paper td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}#paper th,#paper table td:not([colspan]):not(:first-child){overflow-wrap:normal}
+@media print{:root{color-scheme:light!important;--bg:#fff;--ink:#000;--line:#888}body{font-size:12pt}header,footer,.noprint,#urgent,#labalert{display:none!important}main.w{padding:0;max-width:none}#paper table{font-size:10pt}#paper tr{break-inside:avoid}}
 </style></head><body>
 <header><div class="w">
 <div class="top"><h1>Czy mogę to zjeść?</h1><button id="sos" type="button" aria-expanded="false" aria-controls="urgent">Pilne 112</button></div>
-<nav aria-label="Widoki"><button type="button" data-go="check">Sprawdź</button><button type="button" data-go="meals">Posiłki</button><button type="button" data-go="chat">Czat</button><button type="button" data-go="prof">Profil</button></nav>
+<nav aria-label="Widoki"><button type="button" data-go="check">Sprawdź</button><button type="button" data-go="meals">Dziś</button><button type="button" data-go="chat">Czat</button><button type="button" data-go="prof">Profil</button></nav>
 <form id="f" autocomplete="off"><label for="q">Co chcesz zjeść?</label>
 <input id="q" type="text" maxlength="120" enterkeyhint="search" autocapitalize="none" spellcheck="false" placeholder="np. pierogi z kapustą">
 <div id="list" aria-live="polite"></div><p id="qst" role="status" hidden></p>
@@ -59,13 +62,18 @@ dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap
 <div id="labalert" class="note bad" role="alert" hidden></div>
 <section id="check"><div id="pills" class="note" hidden></div><div id="res"></div><div id="histbox" hidden><h2>Ostatnio sprawdzane</h2><div id="hist"></div><button type="button" id="clear" style="margin-top:14px">Wyczyść historię</button></div><button type="button" id="pillset" hidden>Ustaw przypomnienie o lekach</button></section>
 <section id="ingr" hidden><h2 tabindex="-1">Czy to jest w tej potrawie?</h2><p id="ingp"></p><div id="ings"></div><label for="add">Dodaj brakujący składnik</label><select id="add"></select><p id="other" class="note" hidden></p><div class="row"><button type="button" class="main" id="ingok">Tak, pokaż odpowiedź</button><button type="button" data-go="check">Wróć</button></div></section>
-<section id="meals" hidden><h2 tabindex="-1">Co dziś zjeść</h2><p>Nie pomijaj posiłków. Dotknij potrawy, żeby zobaczyć powody.</p><div id="mres" style="display:grid;gap:24px"></div></section>
+<section id="meals" hidden><h2 tabindex="-1">Dziś</h2>
+<div id="day" class="note"></div>
+<form id="wf" class="note"><h3>Waga</h3><label for="wkg">Waga dziś (kg)</label><div class="row"><input id="wkg" type="text" inputmode="decimal" maxlength="6" placeholder="np. 68,5" style="flex:1 1 120px;width:auto"><button class="main">Zapisz wagę</button></div><p id="wst" role="status"></p><div id="wlist"></div><p class="small">Waż się rano, po toalecie, w podobnym ubraniu. Jeśli lekarz podał inne granice, trzymaj się jego granic.</p></form>
+<h2>Co dziś zjeść</h2><p>Nie pomijaj posiłków. Dotknij potrawy, żeby zobaczyć powody.</p><div id="mres" style="display:grid;gap:24px"></div></section>
+<section id="sheet" hidden><div class="row noprint"><button type="button" class="main" id="prnt">Drukuj lub zapisz PDF</button><button type="button" id="sharet">Wyślij jako tekst</button><button type="button" data-go="prof">Wróć</button></div><p id="shst" role="status" class="noprint"></p><p class="small noprint">Na kartce są dane o zdrowiu. Daj ją tylko lekarzowi, dietetykowi lub opiekunowi.</p><div id="paper"></div></section>
 <section id="chat" hidden><h2 tabindex="-1">Zapytaj o jedzenie</h2><div id="log" aria-live="polite"></div>
 <form id="cf" style="display:grid;gap:10px"><label for="msg">Twoje pytanie</label><textarea id="msg" maxlength="2000" placeholder="np. Czym doprawić zupę zamiast soli?"></textarea><div class="row"><button class="main" id="send">Wyślij</button><button type="button" id="stop" hidden>Zatrzymaj</button><button type="button" id="cnew">Nowa rozmowa</button></div></form><p class="small">Na czacie odpowiada AI i może się mylić.</p></section>
 <section id="prof" hidden><h2 tabindex="-1">Profil zdrowia</h2>
 <div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3><p>Wypis, wyniki krwi, lista leków. Zdjęcia ostre, w dobrym świetle. Zakryj imię, nazwisko i PESEL.</p><label class="pick main"><input class="hide" id="labs" type="file" multiple accept="image/jpeg,image/png,image/webp">Dodaj zdjęcia wyników</label><p id="labst" role="status"></p><p class="small">Zdjęcia są wysyłane do Claude tylko do odczytania. Strona ich nie zapisuje.</p></div>
 <form id="lf" class="note"><h3 id="lfh" tabindex="-1">Przypomnienie o lekach</h3><p>O tych godzinach aplikacja zapyta: „Czy leki są wzięte?”.</p><div id="ltimes" style="display:grid;gap:10px"></div><div class="row"><button type="button" id="ladd">Dodaj godzinę</button><button class="main">Zapisz godziny</button></div><p id="lst" role="status"></p>
 <div id="lalarm" hidden><p><b>Gdy aplikacja jest zamknięta, sama nie zadzwoni.</b> <span id="lhow"></span></p><button type="button" id="lics">Dodaj do kalendarza</button></div></form>
+<div class="note"><h3>Kartka na wizytę</h3><p>Limity, leki, waga i to, co było jedzone, na jednej kartce dla lekarza lub dietetyka.</p><button type="button" data-go="sheet">Pokaż kartkę</button></div>
 <p id="proft"></p><form id="pf"></form></section>
 </main>
 <footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny czekają na sprawdzenie przez dietetyka, nie kieruj się nimi przy jedzeniu.</b> Aplikacja podpowiada i ułatwia wybór, ale nie zastępuje porady. Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
@@ -82,9 +90,9 @@ const plate=(v,parts)=>`<svg class="plate" viewBox="0 0 340 340" role="img" aria
 
 let first=true,cur=null,view='check',prof={},ready='wait',chat=[],hist=[],own=[],store=null,busy=false,ctl=null,pend=null,rot={};
 const dirty=new Set();
-function go(v,quiet){view=v;for(const s of['check','ingr','meals','chat','prof'])$(s).hidden=s!==v;$('f').hidden=v!=='check';
+function go(v,quiet){view=v;for(const s of['check','ingr','meals','chat','prof','sheet'])$(s).hidden=s!==v;$('f').hidden=v!=='check';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(v==='meals')meals();if(v==='chat')drawChat();if(v==='prof')fill();if(!quiet&&v!=='check'){scrollTo(0,0);$(v).querySelector('h2').focus({preventScroll:true})}keep()}
+ if(v==='meals'){drawDay();drawWeight();meals()}if(v==='sheet')drawSheet();if(v==='chat')drawChat();if(v==='prof')fill();if(!quiet&&v!=='check'){scrollTo(0,0);$(v).querySelector('h2').focus({preventScroll:true})}keep()}
 const qOf=d=>esc(d.q||d.n);
 function hints(){const q=$('q').value.trim(),m=q&&!find(q)&&norm(q)?similar(q):[];$('qst').hidden=true;
  $('list').innerHTML=(m.length?'<p>Czy chodzi o:</p>':'')+m.map(d=>`<button type="button" data-q="${qOf(d)}">${esc(d.n)}</button>`).join('')+(m.length?'<button type="button" id="none">Żadne z tych</button>':'')}
@@ -110,24 +118,60 @@ $('lf').onsubmit=async e=>{e.preventDefault();await loaded;if(ready!=='ok'){$('l
  const next={...leki,t:cleanTimes(timesNow())};try{if(store)await store.pills.set(next);leki=next;drawTimes(leki.t);drawPills();$('lst').textContent=leki.t.length?'Zapisano: '+leki.t.map(hour).join(', ')+'.':'Przypomnienie jest wyłączone.'}catch(x){$('lst').textContent='Nie udało się zapisać. Spróbuj jeszcze raz.'}};
 $('lics').onclick=()=>{const u=URL.createObjectURL(new Blob([icsFile(leki.t,new Date())],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='przypomnienie-leki.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
 $('pillset').onclick=()=>{go('prof');$('lfh').scrollIntoView();$('lfh').focus({preventScroll:true})};
-setInterval(drawPills,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawPills()});
+let shown=dayKey(new Date());setInterval(()=>{drawPills();const k=dayKey(new Date());if(k!==shown){shown=k;setToday();if(view==='meals')drawDay()}},3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawPills()});
+
+// Dzienniczek
+let diary={food:{},w:{}};
+const todayList=()=>diary.food[dayKey(new Date())]||[];
+const setToday=()=>{today=dayTotal(todayList()).x};
+const saveDiary=()=>{const n=new Date();diary={food:recent(diary.food,n),w:recent(diary.w,n)};setToday();save('diary',diary)};
+const LAB=[['Sól','sol'],['Potas','pot'],['Białko','bia']];
+function drawDay(){setToday();const l=todayList(),{x,unknown}=dayTotal(l);
+ $('day').innerHTML=`<h3>Zjedzone dziś</h3>${l.length?LAB.map(([n,k])=>{const p=lim[k]?x[k]/lim[k]:0;return`<div><p><b>${n}:</b> ${show1(k,x[k])}${lim[k]?` z ${show1(k,lim[k])}. ${p>1?'Limit przekroczony.':'Zostało '+show1(k,lim[k]-x[k])+'.'}`:', brak limitu w profilu.'}</p>${lim[k]?`<div class="bar" aria-hidden="true"><i class="${k==='bia'?'':p>1?'no':p>.8?'mid':''}" style="width:${Math.min(100,p*100)}%"></i></div>`:''}</div>`}).join('')+`<p><b>Węglowodany:</b> ${show1('cuk',x.cuk)} razem. Limit dotyczy każdego posiłku osobno.</p>`+(unknown.length?`<p><b>Nie wszystko policzone:</b> ${esc(unknown.join(', '))}. Prawdziwe liczby mogą być wyższe.</p>`:'')+(['sol','pot'].some(k=>lim[k]&&x[k]>lim[k])?'<p>Nie pomijaj posiłków. Wybieraj teraz potrawy bez soli i z małą ilością potasu.</p>':'')+l.map((e,i)=>`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><span>${hour(e.t)} ${esc(e.n)}</span><button type="button" data-fdel="${i}" aria-label="Usuń ${esc(e.n)}">Usuń</button></div>`).join(''):'<p>Jeszcze nic nie zapisano. Sprawdź potrawę i naciśnij „Zjedzone”, a policzę sól, potas, białko i węglowodany.</p>'}`}
+function drawWeight(){const a=Object.entries(diary.w).sort(),r=weightNote(diary.w),day=k=>k.slice(8)+'.'+k.slice(5,7);
+ $('wst').textContent=r.text;$('wst').className=r.level?'note bad':'';$('wst').style.fontWeight=r.level?600:'';
+ $('wlist').innerHTML=a.slice(-7).reverse().map(([k,v])=>`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><span>${day(k)}: <b>${String(v).replace('.',',')} kg</b></span><button type="button" data-wdel="${k}" aria-label="Usuń pomiar ${day(k)}">Usuń</button></div>`).join('')}
+let odd=0;
+$('wf').onsubmit=async e=>{e.preventDefault();await loaded;const v=Math.round(num($('wkg').value)*10)/10,k=dayKey(new Date()),last=Object.entries(diary.w).filter(q=>q[0]!==k).sort().pop()?.[1];
+ if(ready!=='ok')return $('wst').textContent='Dane nie zostały wczytane. Odśwież stronę.';
+ if(!okWeight(v)){$('wst').textContent='Wpisz wagę w kilogramach, na przykład 68,5.';return}
+ if(last&&Math.abs(v-last)/last>.1&&odd!==v){odd=v;$('wst').textContent=`Ostatnio było ${String(last).replace('.',',')} kg. Sprawdź, czy ${String(v).replace('.',',')} kg to nie pomyłka. Jeśli się zgadza, zapisz jeszcze raz.`;return}
+ odd=0;diary.w={...diary.w,[k]:v};saveDiary();$('wkg').value='';drawWeight()};
+let cooked=null;
+function addFood(){if(!cooked)return;const k=dayKey(new Date());diary.food={...diary.food,[k]:[...todayList(),eaten(cooked,new Date())]};saveDiary();
+ const x=dayTotal(todayList()).x;$('ate').innerHTML=`<h3>Zapisane</h3><p>Dziś razem: sól ${show1('sol',x.sol)}${lim.sol?' z '+show1('sol',lim.sol):''}, potas ${show1('pot',x.pot)}${lim.pot?' z '+show1('pot',lim.pot):''}.</p><div class="row"><button type="button" id="uneat">Cofnij</button><button type="button" data-go="meals">Pokaż cały dzień</button></div>`;$('uneat').focus({preventScroll:true})}
+// Kartka na wizytę
+function sheetData(){const n=new Date(),d=k=>k.split('-').reverse().join('.'),f=recent(diary.food,n),since=before(n,13),v=(k,x)=>x===undefined?'':show1(k,x);
+ return{date:d(dayKey(n)),lims:LIM.map(([k,s])=>[F.find(q=>q[0]===k)[1],lim[s]&&!empty()?show1(s,lim[s]):'nie podano']),
+ prof:F.filter(([k])=>has(k)&&!k.startsWith('l_')).map(([k,l])=>[l,prof[k]]),
+ days:Object.entries(f).filter(([k,l])=>k>=since&&l.length).reverse().map(([k,l])=>{const t=dayTotal(l);return[d(k).slice(0,5),...['sol','pot','bia','cuk'].map(q=>v(q,t.x[q])),l.map(e=>e.t.replace(/^0/,'')+' '+e.n).join('; ')+(t.unknown.length?' (nie policzono: '+t.unknown.join(', ')+')':'')]}),
+ w:Object.entries(recent(diary.w,n)).reverse().map(([k,x])=>[d(k),String(x).replace('.',',')+' kg']),wn:weightNote(diary.w).level?weightNote(diary.w).text:'',
+ pills:leki.t.length?Object.entries(leki.log).sort().reverse().map(([k,x])=>[d(k),leki.t.map(t=>hour(t)+': '+(x[t]?'wzięte '+hour(x[t]):'nie odhaczono')).join(', ')]):[]}}
+const NOTE='Sól, potas, białko i węglowodany to szacunek z typowych przepisów, a nie pomiar. Dni mogą być niepełne. Dane wpisał użytkownik aplikacji „Czy mogę to zjeść?” (prototyp).';
+function drawSheet(){const s=sheetData(),tb=(h,r)=>`<table>${h?`<tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr>`:''}${r.map(q=>`<tr>${q.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`,none='<p>Brak zapisów.</p>';
+ $('paper').innerHTML=`<h2 tabindex="-1">Kartka na wizytę, ${s.date}</h2><p>Imię i nazwisko: ______________________________</p><h3>Limity używane w aplikacji</h3>${tb('',s.lims)}<h3>Zdrowie i leki</h3>${s.prof.length?tb('',s.prof):none}${s.wn?`<p><b>${esc(s.wn)}</b></p>`:''}<h3>Waga, ostatnie 30 dni</h3>${s.w.length?tb('',s.w):none}<h3>Jedzenie, ostatnie 14 dni</h3>${s.days.length?`<table><tr>${['Dzień','Sól','Potas','Białko','Węglow.'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr>${s.days.map(q=>`<tr>${q.slice(0,5).map(x=>`<td>${esc(x)}</td>`).join('')}</tr><tr><td colspan="5">${esc(q[5])}</td></tr>`).join('')}</table>`:none}${s.pills.length?'<h3>Odhaczone leki, ostatnie 7 dni</h3>'+tb('',s.pills):''}<h3>Uwagi lekarza lub dietetyka</h3><p>Sól: ______ g &nbsp; Potas: ______ mg &nbsp; Białko: ______ g &nbsp; Węglowodany na posiłek: ______ g</p><p>________________________________________</p><p class="small">${NOTE}</p>`}
+const sheetText=()=>{const s=sheetData(),b=(t,r)=>r.length?['',t,...r.map(q=>q.join(' | '))]:[];return['Kartka na wizytę, '+s.date,...b('LIMITY',s.lims),...b('ZDROWIE I LEKI',s.prof),...(s.wn?['',s.wn]:[]),...b('WAGA',s.w),...b('JEDZENIE (sól | potas | białko | węglowodany)',s.days),...b('LEKI',s.pills),'',NOTE].join('\n')};
+$('prnt').onclick=()=>window.print();
+$('sharet').onclick=async()=>{const text=sheetText();try{if(navigator.share)await navigator.share({title:'Kartka na wizytę',text});else{await navigator.clipboard.writeText(text);$('shst').textContent='Skopiowano. Wklej tekst do wiadomości.'}}catch(x){if(x?.name!=='AbortError')$('shst').textContent='Nie udało się wysłać. Użyj przycisku drukowania.'}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setToday();if(view==='meals')drawDay()}});
 
 let base=null,asked='';
 // d: potrawa z bazy, własna albo złożony posiłek. info: wynik parse(), gdy czegoś nie rozpoznano. f: ile porcji.
-function show(d,{name='',example,info,f=1,note='',keepView}={}){base=d;cur=d;asked=name||asked;if(d)d=times(d,f);const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
+function show(d,{name='',example,info,f=1,note='',keepView}={}){setToday();base=d;cur=d;asked=name||asked;if(d)d=times(d,f);cooked=d||{n:name,un:1,r:[],x:{}};const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
  const sum=!d?(info?.either?'Wybierz jedną z tych potraw.':info?.rest.length?'Nie znam: '+info.rest.join(', ')+'. Wolę nie zgadywać.':'Nie znam tej potrawy. Wolę nie zgadywać.'):r.v==='no'?'Lepiej wybierz coś innego.':r.v==='ask'?(DOCSUM[d.flag]||(d.un?'Nie znam całego składu.':'Brakuje limitów w profilu.')):(d.items?'Policzyłem cały posiłek razem.':'Porcja: '+porOf(d)+'.');
  const more=[note||info?.note];if(d&&near(d))more.push('To blisko granicy. Nie dokładaj i nie dosalaj.');const s=d&&salted(d);if(s)more.push('Oceniam wersję bez soli. Posolona: '+WORD[s].toLowerCase()+'.');
  let fix='',alt='';
- if(d&&(r.v==='mid'||r.v==='no')&&!r.parts.some(q=>q[0]==='Alergia')){const half=smaller(d);if(d.fix){const x=judge(d.fix.x,d.flag,0,0,names(d.fix),d.n);if(RANK[x.v]<RANK[r.v]||x.v==='mid')fix=`<div><h3>Jak to zmienić</h3><p>${d.fix.t}</p><p><span class="tag ${x.v}">Po zmianie: ${x.v==='mid'?'można małą porcję':WORD[x.v].toLowerCase()}</span></p></div>`}
+ if(d&&(r.v==='mid'||r.v==='no')&&!r.parts.some(q=>q[0]==='Alergia')){const half=smaller(d);if(d.fix){const x=J({n:d.n,r:d.fix.r,x:d.fix.x,flag:d.flag});if(RANK[x.v]<RANK[r.v]||x.v==='mid')fix=`<div><h3>Jak to zmienić</h3><p>${d.fix.t}</p><p><span class="tag ${x.v}">Po zmianie: ${x.v==='mid'?'można małą porcję':WORD[x.v].toLowerCase()}</span></p></div>`}
   else if(half)fix=`<div><h3>Jak to zmienić</h3><p>Zjedz ${half} tej porcji.</p><p><span class="tag ok">Po zmianie: można</span></p></div>`}
  if(d&&!d.items&&(r.v==='mid'||r.v==='no')){const a=d.alt.map(k=>D.find(x=>x.keys.some(y=>y.split(' ').includes(norm(k))))).filter(x=>x&&x.n!==d.n&&['ok','mid'].includes(J(x).v));
   alt=`<div><h3>Co zamiast</h3>${a.length?`<div>${a.map(pickd).join('')}</div>`:'<p>Nie mam pewnego zamiennika. Nie pomijaj posiłku, zapytaj opiekuna lub dietetyka.</p>'}</div>`}
  const parts=d?.items?`<div><h3>Każda część osobno</h3><div>${d.items.map(pickd).join('')}</div></div>`:!d&&info?.found.length?`<div><h3>To znam</h3><div>${info.found.map(pickd).join('')}</div></div>`:'';
  const help=!d&&!info?.either?'<div><h3>Podaj składniki</h3><p>Zaznacz, co jest w potrawie, a policzę odpowiedź. Jeśli nie wiesz, zapytaj lekarza lub dietetyka.</p><button type="button" id="manual">Podaj składniki</button></div>':'';
+ const ate=example||info?.either?'':`<div id="ate"><h3>Dzienniczek</h3><p>${r.v==='no'?'Jeśli to już zjedzone, zapisz, żeby licznik dnia był prawdziwy.':'Po zjedzeniu zapisz, a policzę cały dzień.'}</p><button type="button" id="eat">Zjedzone</button></div>`;
  const size=d&&!d.flag&&!example&&d.r?.length?`<div><h3 id="sizeh">Ile zjesz?</h3><div class="row" role="group" aria-labelledby="sizeh">${[[.5,'Połowę'],[1,'Tyle'],[2,'Dwa razy tyle']].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===f}"${k===f?' class="main"':''}>${t}</button>`).join('')}</div></div>`:'';
  const alg=has('alergie')&&(ctx.alg.length||ctx.unk.length)?`<div class="note"><h3>Alergie</h3>${ctx.alg.length?`<p>Sprawdzam: ${esc(ctx.alg.map(g=>g[0]).join(', '))}. Znam tylko typowy skład, więc przeczytaj etykietę.</p>`:''}${ctx.unk.length?`<p><b>Nie umiem sprawdzić: ${esc(ctx.unk.join(', '))}.</b> Upewnij się, że nie ma tego w potrawie.</p>`:''}</div>`:'';
  $('res').innerHTML=(info?.either?'<span></span>':plate(r.v,r.parts))+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">To podpowiedź wyliczona z limitów, a nie porada lekarska. Skonsultuj ją z lekarzem lub dietetykiem.</p>'}<p><b>${esc(sum)}</b></p>${more.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w&&w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
- +`<div class="cols">${size}${parts}${help}${fix}${alt}${d&&!d.flag&&d.r?.length?`<div><h3>${d.items?'Ile jest w posiłku':'Ile jest w porcji'}</h3><dl>${[['Sól','sol'],['Potas','pot'],['Białko','bia'],['Węglowodany','cuk']].map(([n,k])=>`<div><dt>${n}</dt><dd><b>${show1(k,d.x[k])}</b>${lim[k]?` z ${show1(k,lim[k])} ${k==='cuk'?'na posiłek':'na dobę'}`:', brak limitu'}</dd></div>`).join('')}</dl><p class="small">To szacunek dla typowego przepisu.</p></div>`:''}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(ownText(d.own))}</p></div>`:''}${alg}</div>`;
+ +`<div class="cols">${size}${ate}${parts}${help}${fix}${alt}${d&&!d.flag&&d.r?.length?`<div><h3>${d.items?'Ile jest w posiłku':'Ile jest w porcji'}</h3><dl>${[['Sól','sol'],['Potas','pot'],['Białko','bia'],['Węglowodany','cuk']].map(([n,k])=>`<div><dt>${n}</dt><dd><b>${show1(k,d.x[k])}</b>${lim[k]?` z ${show1(k,lim[k])} ${k==='cuk'?'na posiłek':'na dobę'}`:', brak limitu'}</dd></div>`).join('')}</dl><p class="small">To szacunek dla typowego przepisu.</p></div>`:''}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(ownText(d.own))}</p></div>`:''}${alg}</div>`;
  first=!!example;if(example)return;
  if(keepView){document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});return}
  $('res').scrollIntoView();$('verdict').focus({preventScroll:true});
@@ -182,7 +226,7 @@ const has=k=>prof[k]&&prof[k]!=='Nie wiem',empty=()=>!F.some(([k])=>has(k));
 function setLim(){const sample=ready==='ok'&&empty();const odd=[];for(const[k,s]of LIM){lim[s]=sample?SAMPLE[s]:limitOf(s,prof[k]);if(!lim[s]&&has(k))odd.push(F.find(f=>f[0]===k)[1])}
  setCtx(prof);const k=num(prof.potas),na=num(prof.sod),kg=num(prof.waga),days=prof.databadan?Math.floor((Date.now()-new Date(prof.databadan+'T12:00'))/864e5):0;
  const bad=k>=6||k<3||na<125;$('labalert').hidden=!bad;$('labalert').textContent=bad?(na<125?`Zapisany sód to ${prof.sod} mmol/l. To bardzo niski wynik.`:`Zapisany potas to ${prof.potas} mmol/l. To może być groźne dla serca.`)+' Jeśli lekarz nie zna jeszcze tego wyniku, skontaktuj się z nim od razu, a przy splątaniu, osłabieniu, kołataniu serca lub duszności dzwoń na 112.':'';
- $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':sample?`Profil jest pusty, więc aplikacja liczy na przykładowych limitach: sól ${SAMPLE.sol} g, potas ${SAMPLE.pot} mg i białko ${SAMPLE.bia} g na dobę, węglowodany ${SAMPLE.cuk} g na posiłek. To nie są zalecenia.`:'')+(odd.length?' Sprawdź liczbę i jednostkę: '+odd.join(', ')+'. Ta wartość wygląda na pomyłkę, więc jej nie używam.':'')+(lim.bia&&!sample&&kg>=30&&lim.bia/kg<.8?` Limit białka to tylko ${(lim.bia/kg).toFixed(1).replace('.',',')} g na kilogram. Przy chorej wątrobie to może być za mało, więc potwierdź go u lekarza.`:'')+(ctx.k?' Potas oceniam ostrzej, bo wynik badań lub leki na to wskazują.':'')+(days>90?` Wyniki badań mają ${days} dni. Zapytaj lekarza, czy je powtórzyć.`:'')+' Ocena dotyczy jednej porcji lub jednego posiłku. Nie sumuje całego dnia. Z leków biorę pod uwagę tylko te, które podnoszą potas, oraz warfarynę i acenokumarol. Płynów nie liczę.'}
+ $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':sample?`Profil jest pusty, więc aplikacja liczy na przykładowych limitach: sól ${SAMPLE.sol} g, potas ${SAMPLE.pot} mg i białko ${SAMPLE.bia} g na dobę, węglowodany ${SAMPLE.cuk} g na posiłek. To nie są zalecenia.`:'')+(odd.length?' Sprawdź liczbę i jednostkę: '+odd.join(', ')+'. Ta wartość wygląda na pomyłkę, więc jej nie używam.':'')+(lim.bia&&!sample&&kg>=30&&lim.bia/kg<.8?` Limit białka to tylko ${(lim.bia/kg).toFixed(1).replace('.',',')} g na kilogram. Przy chorej wątrobie to może być za mało, więc potwierdź go u lekarza.`:'')+(ctx.k?' Potas oceniam ostrzej, bo wynik badań lub leki na to wskazują.':'')+(days>90?` Wyniki badań mają ${days} dni. Zapytaj lekarza, czy je powtórzyć.`:'')+' Ocena dotyczy jednej porcji lub jednego posiłku. Dolicza też to, co dziś zapisano przyciskiem „Zjedzone”. Z leków biorę pod uwagę tylko te, które podnoszą potas, oraz warfarynę i acenokumarol. Płynów nie liczę.'}
 const fill=()=>{setLim();for(const[k,,t]of F)if(!dirty.has('p-'+k))$('p-'+k).value=prof[k]||(Array.isArray(t)?t[0]:'')};
 const save=(k,v)=>store?.[k]?.set(v).catch(()=>{});
 
@@ -237,7 +281,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)r
  if(ready==='wait'){say('Wczytuję profil…');await loaded;say('')}
  const own=D.find(d=>d.own&&d.keys.includes(norm(q))),p=own?{d:own}:parse(q);if(p.d)return show(p.d,{note:p.note});
  $('res').innerHTML='';first=false; // stara odpowiedź nie może wyglądać jak odpowiedź na nowe pytanie
- if(!p.found.length&&!p.rest.length)return hints(),$('list').innerHTML='',say('Wpisz nazwę potrawy, na przykład: pomidorowa z ryżem. Pomysły na dziś są w zakładce Posiłki.');
+ if(!p.found.length&&!p.rest.length)return hints(),$('list').innerHTML='',say('Wpisz nazwę potrawy, na przykład: pomidorowa z ryżem. Pomysły na dziś są w zakładce Dziś.');
  if(p.either||p.found.length&&p.rest.length)return p.either?show(null,{name:q,info:p}):recognise(q,null,p);
  if(p.note)return show(null,{name:q,info:p});
  if(similar(q).length){hints();$('list').querySelector('button').focus();return}recognise(q,null,p)};
@@ -249,7 +293,11 @@ $('cnew').onclick=()=>{ctl?.abort();chat=[];drawChat();keep()};
 let armed=0;$('clear').onclick=()=>{if(!armed){armed=1;$('clear').textContent='Na pewno usunąć? Naciśnij ponownie';setTimeout(()=>{armed=0;$('clear').textContent='Wyczyść historię'},5000);return}hist=[];drawHist();save('history',{n:[]})};
 $('ingok').onclick=()=>{const o={n:pend.n,ing:checked(),oth:pend.oth};own=[o,...own.filter(x=>norm(x.n)!==norm(o.n))].slice(0,100);save('dishes',{list:own});show(addOwn(o))};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pill)setPill(b.dataset.pill,1)
+ if(b.id==='eat')addFood()
+ else if(b.id==='uneat'){diary.food={...diary.food,[dayKey(new Date())]:todayList().slice(0,-1)};saveDiary();$('ate').innerHTML='<h3>Dzienniczek</h3><p>Cofnięte.</p><button type="button" id="eat">Zjedzone</button>';$('eat').focus({preventScroll:true})}
+ else if(b.dataset.fdel){diary.food={...diary.food,[dayKey(new Date())]:todayList().filter((_,i)=>i!==+b.dataset.fdel)};saveDiary();drawDay();meals()}
+ else if(b.dataset.wdel){const w={...diary.w};delete w[b.dataset.wdel];diary.w=w;saveDiary();drawWeight()}
+ else if(b.dataset.pill)setPill(b.dataset.pill,1)
  else if(b.dataset.unpill)setPill(b.dataset.unpill,0)
  else if(b.dataset.unsure){unsure=b.dataset.unsure;drawPills()}
  else if(b.dataset.ldel){const a=timesNow();a.splice(+b.dataset.ldel,1);drawTimes(a)}
@@ -272,10 +320,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const load=async()=>{if(!window.claude?.use){ready='ok';return}
  const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),id=db&&user?await user.id():null;
  if(!id){ready='ok';return}
- const at=k=>db.doc('data/users/'+id+'/'+k),[p,h,o,l]=await Promise.all(['profile','history','dishes','pills'].map(k=>at(k).get()));
- if([p,h,o,l].some(x=>!x.exists&&x.metadata?.fromCache))throw 0;
- prof=p.exists?{...p.data()}:{};hist=h.exists?[...(h.data().n||[])]:[];own=o.exists?[...(o.data().list||[])]:[];own.forEach(addOwn);if(l.exists)leki={t:cleanTimes(l.data().t),log:l.data().log||{}};
- store={profile:at('profile'),history:at('history'),dishes:at('dishes'),pills:at('pills')};ready='ok'};
+ const at=k=>db.doc('data/users/'+id+'/'+k),[p,h,o,l,y]=await Promise.all(['profile','history','dishes','pills','diary'].map(k=>at(k).get()));
+ if([p,h,o,l,y].some(x=>!x.exists&&x.metadata?.fromCache))throw 0;
+ prof=p.exists?{...p.data()}:{};hist=h.exists?[...(h.data().n||[])]:[];own=o.exists?[...(o.data().list||[])]:[];own.forEach(addOwn);if(y.exists)diary={food:y.data().food||{},w:y.data().w||{}};setToday();if(l.exists)leki={t:cleanTimes(l.data().t),log:l.data().log||{}};
+ store={profile:at('profile'),history:at('history'),dishes:at('dishes'),pills:at('pills'),diary:at('diary')};ready='ok'};
 const loaded=Promise.race([load(),new Promise((_,r)=>setTimeout(r,12000))]).catch(()=>{ready='err'}).then(()=>{if(ready==='err'){store=null}setLim();drawHist();drawPills();drawTimes(leki.t);if(ready==='err')say('Nie udało się wczytać profilu, dlatego odpowiedzi będą niepełne. Odśwież stronę.');if(view==='prof')fill()});
 const keep=()=>window.claude?.hot?.snapshot?.(()=>({f:[...dirty].map(i=>[i,$(i)?.value]),chat,view,q:$('q').value,m:$('msg').value,c:cur&&!first?cur.q||cur.n:''}));
 addEventListener('input',e=>{if(e.target.id?.startsWith('p-'))dirty.add(e.target.id);keep()});
