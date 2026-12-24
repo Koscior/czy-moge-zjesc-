@@ -14,6 +14,10 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 
 ## Uruchomienie
 
+Windows: zainstaluj Node.js LTS z https://nodejs.org i kliknij dwukrotnie `start.bat`. Po pobraniu nowej wersji odśwież stronę klawiszem F5.
+
+Z terminala:
+
     npm install
     npm test
     npm run dev
