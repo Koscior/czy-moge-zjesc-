@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(['reguly', 'szukaj'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T}')();
+const load = () => new Function(['reguly', 'szukaj', 'leki'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile}')();
 const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
 const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
@@ -124,4 +124,22 @@ test('alergie: skład, nazwa, nieznane i brak alergii', () => {
 });
 test('stary zapis własnej potrawy z usuniętym składnikiem nie udaje pełnego składu', () => {
   assert.equal(r.mix(['ryż', 'orzechy lub mak']).miss, true); assert.equal(r.mix({ 'ryż': 1 }).miss, false);
+});
+
+test('leki: pora, spóźnienie, północ i odhaczanie', () => {
+  const at = (d, h, m = 0) => new Date(2026, 11, d, h, m), st = (t, log, now) => r.doses(t, log, now).map(d => `${d.day} ${d.t} ${d.state}`), T2 = ['08:00', '22:00'];
+  assert.deepEqual(st(T2, { '2026-12-23': { '22:00': '22:05' } }, at(24, 6, 30)), ['2026-12-24 08:00 next', '2026-12-24 22:00 next']);
+  assert.equal(st(['08:00'], {}, at(24, 7, 0))[0], '2026-12-24 08:00 due');
+  assert.equal(st(['08:00'], {}, at(24, 9, 59))[0], '2026-12-24 08:00 due');
+  assert.equal(st(['08:00'], {}, at(24, 10, 0))[0], '2026-12-24 08:00 late');
+  assert.equal(st(T2, {}, at(25, 0, 30))[0], '2026-12-24 22:00 late');
+  assert.equal(st(T2, {}, at(25, 5, 0))[0], '2026-12-25 08:00 next');
+  let log = r.mark({}, '2026-12-24', '08:00', '08:12', at(24, 8, 12)); assert.equal(st(['08:00'], log, at(24, 12))[0], '2026-12-24 08:00 done');
+  assert.equal(st(['08:00'], log, at(25, 8, 5))[0], '2026-12-25 08:00 due');
+  log = r.mark(log, '2026-12-24', '08:00', '', at(24, 8, 13)); assert.equal(st(['08:00'], log, at(24, 8, 14))[0], '2026-12-24 08:00 due');
+  assert.deepEqual(Object.keys(r.mark({ '2026-12-01': {}, '2026-12-20': {} }, '2026-12-24', '08:00', '08:00', at(24, 8))), ['2026-12-20', '2026-12-24']);
+});
+test('leki: godziny i plik kalendarza', () => {
+  assert.deepEqual(r.cleanTimes(['20:00', '8', '8.00', '25:00', '', 'x']), ['08:00', '20:00']);
+  const f = r.icsFile(['08:00', '20:00'], new Date(2026, 11, 24)); assert.equal(f.match(/BEGIN:VEVENT/g).length, 2); assert.ok(f.includes('DTSTART:20261224T080000\r\n') && f.includes('RRULE:FREQ=DAILY') && f.includes('TRIGGER:PT0M'));
 });

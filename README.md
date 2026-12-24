@@ -9,6 +9,7 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 - `src/index.html`: cały ekran.
 - `src/reguly.js`: skład produktów, przepisy na porcje i stałe reguły. Kolor zawsze liczą reguły, nigdy AI.
 - `src/szukaj.js`: rozumienie pytania: odmiana, ilości, całe posiłki, „bez soli”.
+- `src/leki.js`: przypominajka „Czy leki są wzięte?” i plik do kalendarza.
 - `src/platform.js`: zapis profilu w przeglądarce, dyktowanie i połączenie z AI.
 - `src/sw.js`: praca bez internetu.
 - `netlify/functions/ai.mjs`: mały serwer `/api/ai`, który ukrywa klucz do Claude i wymaga kodu rodziny.
@@ -44,6 +45,12 @@ Progi są w `T`, `FAT`, `SUGAR` i `PHOS` w `src/reguly.js`, a rozumienie pytań 
 ## Testy na wymyślonej osobie
 
 `test/pacjentka.mjs` opisuje fikcyjną osobę (72 lata, marskość z wodobrzuszem, eGFR 38, cukrzyca z insuliną, potas 5,3, spironolakton, uczulenie na orzechy), pytania i wymyślone potrawy z oczekiwanymi ocenami. Potwierdzają zgodność z zapisanymi regułami, a nie to, że reguły są dobre dla konkretnej osoby. To może ocenić tylko lekarz lub dietetyk.
+
+## Przypominajka o lekach
+
+Godziny ustawia się w profilu. Na ekranie głównym aplikacja pyta, czy leki są wzięte, od godziny przed porą do odhaczenia. Zapis zostaje na telefonie przez 7 dni. Aplikacja nie zna dawek i przy opóźnieniu odsyła do ulotki, farmaceuty lub lekarza ([zalecenia NHS](https://www.sps.nhs.uk/articles/what-should-people-do-if-they-miss-a-dose-of-their-medicine/)).
+
+Przy zamkniętej stronie nic nie zadzwoni: przeglądarki [nie mają zaplanowanych powiadomień](https://developer.chrome.com/docs/web-platform/notification-triggers). iPhone dostaje więc plik do kalendarza, a Android instrukcję ustawienia budzika. Własne powiadomienia wymagają serwera, który je wysyła, albo aplikacji ze sklepu.
 
 ## Uruchomienie
 
