@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const { KOD_RODZINY, ADRES = 'http://localhost:8787' } = process.env;
 if (!KOD_RODZINY) throw new Error('Podaj KOD_RODZINY.');
 const src = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-const from = src.indexOf('const rules=()=>`') + 17, rules = src.slice(from, src.indexOf('${profText()}`', from));
+const from = src.indexOf('const rules=()=>`') + 17, rules = src.slice(from, src.indexOf('${profText()}', from));
 const PROFIL = `Sól (g na dobę): 5
 Potas (mg na dobę): 2000
 Leki i suplementy: spironolakton 50 mg, insulina

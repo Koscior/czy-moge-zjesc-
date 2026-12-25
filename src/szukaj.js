@@ -43,7 +43,7 @@ function parse(q){
   if(UNIT.has(s)||UNIT.has(t)){if(n===null&&/^(g|gram|ml|dag|deko)$/.test(s))rest.push(t);else{if(n===null)n=1;unit=UNIT.has(s)?s:t}i++;continue}
   if(Object.hasOwn(ADD,s)){const p=items[items.length-1],r=ADD[s];if(p&&!p.flag){const all=[...p.r,...r];items[items.length-1]={...p,n:p.n+(r.length?' + '+r[0][0]:''),r:all,x:sum(all),fix:0,mod:1}}else if(!p)items.push({n:r.length?'Dodatek: '+r[0][0]:'Przyprawy bez soli',por:'typowa ilość',r,x:sum(r),al:[],alt:['jajko']});i++;continue}
   // „przy spironolaktonie”: lek zapisany w profilu już zaostrza ocenę, a niezapisany trzeba najpierw dopisać.
-  if(KMED.test(t)||WARF.test(t)){if(KMED.test(t)?!ctx.k:!ctx.vitk){rest.push(t);note='Dopisz ten lek w profilu. Od niego zależy odpowiedź.'}i++;continue}
+  const mg=t.length>3&&MEDS.filter(g=>g[1].test(t));if(mg?.length){if(!mg.every(g=>ctx.med[g[0]])){rest.push(t);note='Dopisz ten lek w profilu. Od niego zależy odpowiedź.'}i++;continue}
   rest.push(t);i++}
  // „bez soli”: odejmujemy produkt z przepisu. Cukru, który jest w gotowym wyrobie, odjąć się nie da.
  for(const c of cut)items.forEach((d,k)=>{if(d.flag)return;if(c==='cukr'&&d.r.some(([p])=>P[p][5]&&!CUT.cukr.includes(p))){rest.push('bez cukru');return}

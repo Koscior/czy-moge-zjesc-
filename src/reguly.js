@@ -333,7 +333,7 @@ const D=[
 ['Ananas','2 plastry (120 g), świeży','ananas 120','świeży ananas','jabłko'],
 ['Awokado','pół sztuki (70 g)','awokado 70','pasta z awokado|guacamole','ogórek'],
 ['Suszone owoce','garść (40 g)','śliwki suszone 20, rodzynki 20','śliwki suszone|rodzynki|daktyle','jabłko borówki'],
-['Grejpfrut','każda ilość','','sok grejpfrutowy|grapefruit|pomelo','jabłko',,'lek'],
+['Grejpfrut','każda ilość','','sok grejpfrutowy|grapefruit|pomelo','jabłko',,'gre'],
 ['Zioła i suplementy','każda ilość','','suplement|suplement diety|zioła|dziurawiec|ostropest|lukrecja|sylimaryna','herbata',,'lek'],
 ['Piwo bezalkoholowe','każda ilość','','piwo bez alkoholu|piwo 0','herbata',,'bza'],
 ['Jajko sadzone','1 sztuka, bez soli','jajko 55, olej 5','jajka sadzone','jajko'],
@@ -407,23 +407,25 @@ const ALG=[ // [nazwa, jak rozpoznać w profilu, produkty, jak rozpoznać w nazw
  ['seler',/seler/,['seler','seler surowy','wywar z kurczaka'],/seler/],
  ['gorczyca',/gorczyc|musztard/,['musztarda','majonez'],/musztard|gorczyc/],
  ['sezam',/sezam/,[],/sezam|tahini|chalw|hummus/]];
-const PROC=['kiełbasa','wędlina','boczek','pasztet','ser topiony','cola'],VITK=['szpinak','brokuły','brokuły surowe','kapusta'];
-// Leki, przy których potas we krwi może rosnąć: oszczędzające potas, inhibitory ACE, sartany, trimetoprim, preparaty potasu.
-const KMED=/spiron|verospir|eplerenon|inspra|amilorid|tialorid|triamter|finerenon|kerendia|\w{3,}pril|tritace|prestarium|enarenal|\w*sartan|lorista|valsacor|micardis|telmizek|entresto|trimetoprim|biseptol|bactrim|kaldyum|kalipoz|potas/;
+const PROC=['kiełbasa','wędlina','boczek','pasztet','ser topiony','cola'];
+// Leki, przy których potas we krwi może rosnąć: oszczędzające potas, inhibitory ACE, sartany, trimetoprim, preparaty potasu, heparyny, takrolimus i cyklosporyna.
+const KMED=/spiron|verospir|eplerenon|inspra|amilorid|tialorid|triamter|finerenon|kerendia|\w{3,}pril|tritace|prestarium|enarenal|\w*sartan|lorista|valsacor|micardis|telmizek|entresto|trimetoprim|biseptol|bactrim|kaldyum|kalipoz|potas|heparyn|enoksaparyn|clexane|neoparin|nadroparyn|fraxiparin|fraxodi|dalteparyn|fragmin|takrolimus|tacrolimus|prograf|advagraf|envarsus|cyklosporyn|ciclospor|sandimmun|equoral/;
 const WARF=/warfar|warfin|acenokumar|acenocumar|sintrom/;
-let ctx={k:0,vitk:0,fos:0,alg:[],unk:[]};
-function setCtx(p={}){const v=k=>num(p[k]),t=norm(p.leki||''),a=norm(p.alergie||'');
+let ctx={k:0,fos:0,alg:[],unk:[],med:{},munk:[],cond:{},why:[]};
+function setCtx(p={}){const v=k=>num(p[k]),{by:med,unk:munk}=readMeds(p.leki),cond=readHealth(p,med),a=norm(p.alergie||'');
  const alg=ALG.filter(g=>g[1].test(a)),rest=a.split(' ').filter(w=>w.length>3&&!alg.some(g=>g[1].test(w))&&!/^(brak|alerg|uczul|nietoler|zadn|znan|wiem|dotyczy|silna|lekk|bialk|jest|mam|oraz)/.test(w));
  const own=rest.map(w=>[w,Object.keys(P).filter(n=>norm(n).split(' ').some(x=>x.length>3&&x.slice(0,5)===w.slice(0,5)))]);
  for(const[w,ps]of own)if(ps.length)alg.push([w,,ps,new RegExp('(^| )'+w.slice(0,5))]);
- ctx={k:v('potas')>5||KMED.test(t),vitk:WARF.test(t),fos:v('fosfor')>4.5,alg,unk:own.filter(o=>!o[1].length).map(o=>o[0])};return ctx}
+ // Dlaczego potas oceniamy ostrzej: wynik, leki albo zaawansowana choroba nerek.
+ const why=[v('potas')>5&&'potas we krwi '+p.potas,med.k&&'lek '+med.k.join(', '),cond.dial?'dializy':cond.late&&'eGFR poniżej 30'].filter(Boolean);
+ ctx={k:why.length,why,med,munk,cond,fos:v('fosfor')>4.5||cond.dial,alg,unk:own.filter(o=>!o[1].length).map(o=>o[0])};return ctx}
 const algIn=(names,text='')=>ctx.alg.filter(g=>names.some(n=>g[2].includes(n))||g[3].test(norm(text))).map(g=>g[0]);
 
 const RANK={ok:0,mid:1,ask:2,no:3},WORD={ok:'Można',mid:'Mało lub po zmianie',no:'Nie',ask:'Zapytaj lekarza'};
 const worst=a=>a.reduce((x,y)=>RANK[y]>RANK[x]?y:x,'ok');
 const BAN={alk:[['Wątroba','szkodzi wątrobie'],['Cukier','może nagle obniżyć cukier']],raw:[['Wątroba','ryzyko groźnego zakażenia']],pot:[['Nerki','może niebezpiecznie podnieść potas']],kar:[['Nerki','może być trująca przy chorych nerkach']],dzi:[['Wątroba','ryzyko zatrucia']]};
 // Tu decyduje lekarz lub farmaceuta, a nie reguła.
-const DOC={lek:['Wątroba','ask','może zmieniać działanie leków'],bza:['Wątroba','ask','może mieć resztki alkoholu']},DOCSUM={lek:'Zapytaj lekarza lub farmaceutę, bo to zależy od leków.',bza:'Zapytaj lekarza, czy wolno Ci nawet ślady alkoholu.'};
+const DOC={lek:['Wątroba','ask','może zmieniać działanie leków'],gre:['Leki','ask','grejpfrut zmienia działanie wielu leków'],bza:['Wątroba','ask','może mieć resztki alkoholu']},DOCSUM={lek:'Zapytaj lekarza lub farmaceutę, bo to zależy od leków.',gre:'Zapytaj farmaceutę lub lekarza, czy Twoje leki można łączyć z grejpfrutem.',bza:'Zapytaj lekarza, czy wolno Ci nawet ślady alkoholu.'};
 // Progi: jaką część limitu może zająć jedna potrawa (dish) albo cały posiłek (meal). [do tego „można”, powyżej tego „nie”].
 // Węglowodany liczymy z limitu na posiłek, resztę z limitu na dobę. Dużo białka nigdy samo nie daje „nie”.
 // potK: ostrzejszy próg potasu, gdy potas we krwi przekracza 5,0 mmol/l albo leki mogą go podnosić.
@@ -437,16 +439,16 @@ const show1=(k,v)=>k==='sol'?String(Math.round(v*10)/10).replace('.',',')+' g':k
 function judge(x,flag,unsure,whole,names=[],name=''){
  const al=algIn(names,name),extra=al.length?[['Alergia','no','uczulenie: '+al.join(', ')]]:[];
  if(BAN[flag])return{v:'no',parts:[...extra,...BAN[flag].map(([o,w])=>[o,'no',w])]};
- if(DOC[flag])return{v:al.length?'no':'ask',parts:[...extra,DOC[flag]]};
+ if(DOC[flag]){const m=medPart(names,flag);return{v:al.length||m.length?'no':'ask',parts:[...extra,...(m.length?m:[DOC[flag]])]}}
  const t=T[whole?'meal':'dish'];
  const lv=k=>{const v=x[k],l=lim[k],th=k==='pot'&&ctx.k?t.potK:t[k];if(!l)return[v>SAMPLE[k]*th[1]?'no':v>TINY[k]?'ask':0,(v>SAMPLE[k]*th[1]?'dużo ':'brak limitu ')+NAME[k]];
-  const s=v/l;return[s>th[1]?'no':s>th[0]?'mid':0,`${s>th[1]||k==='bia'?'dużo':'sporo'} ${NAME[k]}: ${show1(k,v)}, limit ${k==='cuk'?'na posiłek':'na dobę'} ${show1(k,l)}${k==='pot'&&ctx.k?', a wynik badań lub leki każą uważać':''}`]};
+  const s=v/l;return[s>th[1]?'no':s>th[0]?'mid':0,`${s>th[1]||k==='bia'?'dużo':'sporo'} ${NAME[k]}: ${show1(k,v)}, limit ${k==='cuk'?'na posiłek':'na dobę'} ${show1(k,l)}${k==='pot'&&ctx.k?`. Oceniam ostrzej, powód: ${ctx.why.join(', ')}`:''}`]};
  const part=(tests,good)=>{const hit=tests.filter(t=>t[0]);if(!hit.length)return['ok',good];const v=worst(hit.map(t=>t[0]));return[v,hit.filter(t=>t[0]===v).map(t=>t[1]).join('. ').replace(/\. (\p{L})/gu,(_,c)=>'. '+c.toUpperCase())]};
  const un=[unsure&&'ask','nieznany składnik'],proc=names.some(n=>PROC.includes(n));
  const parts=[['Wątroba',...part([lv('sol'),[x.tlu>FAT&&'mid','dużo tłuszczu: '+Math.round(x.tlu)+' g'],un],'mało soli i tłuszczu')],
   ['Nerki',...part([lv('sol'),lv('pot'),lv('bia'),[proc&&'mid','wyrób przetworzony, może mieć dodany fosfor i potas'],[ctx.fos&&x.fos>PHOS&&'mid','sporo fosforu: '+show1('fos',x.fos)],un],'mieści się w limitach soli, potasu i białka')],
   ['Cukier',...part([[x.slo>=SUGAR[1]?'no':x.slo>=SUGAR[0]&&'mid','szybki cukier: '+Math.round(x.slo)+' g'],lv('cuk'),un],'mało węglowodanów')],...extra];
- if(ctx.vitk&&names.some(n=>VITK.includes(n)))parts.push(['Leki','mid','dużo witaminy K. Przy warfarynie lub acenokumarolu jedz stale podobną ilość']);
+ parts.push(...medPart(names));
  let v=worst(parts.map(q=>q[1]));if(v==='ok'&&!LIM.every(l=>lim[l[1]]))v='ask';
  return{v,parts}}
 const names=d=>(d.r||[]).map(a=>a[0]);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik', 'odczyt'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,labsNote,mergeRead,readFields,WORD,setDay:x=>{today=x}}')();
+const load = () => new Function(['reguly', 'choroby', 'szukaj', 'leki', 'dziennik', 'odczyt'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,labsNote,mergeRead,readFields,WORD,setDay:x=>{today=x},ctx:()=>ctx,whyNotes,careList,readMeds}')();
 const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
 const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
@@ -191,4 +191,51 @@ test('dane ze zdjęć: przeliczanie, łączenie i daty', () => {
   assert.equal(x.v.potas, '5,6'); assert.equal(x.v.databadan, '2026-12-20'); assert.equal(x.v.leki, 'Spironol 50 mg');
   assert.match(x.h.egfr, /10\.06\.2026/); assert.deepEqual(x.bad, ['sód']);
   assert.deepEqual(go([null, {}, { liczby: { potas: null, egfr: 'x' }, wybor: null, pory: 'rano' }]).set, []);
+});
+
+// Choroby i leki naraz
+const LEKI = { k: 'Spironol 50 mg', k2: 'Prograf 1 mg', war: 'Warfin 3 mg', gre: 'Simvasterol 20', nab: 'Nolicin 400 mg', tar: 'Euthyrox 50', kos: 'Alendronat 70', fer: 'żelazo', lin: 'linezolid', lit: 'węglan litu', moc: 'Furosemidum 40', ins: 'NovoRapid', su: 'Diaprel MR', aka: 'Glucobay 50' };
+const CHOROBY = [{}, { watroba: 'Stłuszczenie' }, { watroba: 'Marskość', wodobrzusze: 'Tak' }, { egfr: '45' }, { egfr: '22' }, { dializy: 'Tak' }, { cukrzyca: 'Typ 2', insulina: 'Tak' }, { watroba: 'Marskość', encefalopatia: 'Tak', egfr: '28', cukrzyca: 'Typ 2', potas: '5,4', fosfor: '5' }, { watroba: 'Marskość', dializy: 'Tak', insulina: 'Tak' }];
+const with_ = p => { const m = load(); m.setCtx(p); return m; };
+test('dołożona choroba lub lek nigdy nie łagodzi oceny, także całego posiłku', () => {
+  const meal = (m, a, b) => { const [x, y] = [a, b].map(n => m.D.find(d => d.n === n)); return m.J({ n: '', items: [x, y], r: [...x.r, ...y.r], x: m.plus([x.x, y.x]) }).v; };
+  const names = r.D.filter(d => !d.flag).map(d => d.n);
+  for (const c of CHOROBY) { const a = with_(c);
+    for (const l of [...Object.values(LEKI), Object.values(LEKI).join('\n')]) { const b = with_({ ...c, leki: l });
+      for (const d of r.D) { assert.ok(r.RANK[v(d.n, b)] >= r.RANK[v(d.n, a)], JSON.stringify(c) + l + d.n); assert.ok(r.RANK[v(d.n, a)] >= r.RANK[v(d.n)], JSON.stringify(c) + d.n); }
+      for (let i = 1; i < names.length; i += 7) assert.ok(r.RANK[meal(b, names[i], names[i - 1])] >= Math.max(r.RANK[v(names[i], b)], r.RANK[v(names[i - 1], b)])); } }
+});
+test('każdy lek trafia do swojej zasady, a nieznany jest wymieniony', () => {
+  for (const [id, l] of Object.entries(LEKI)) assert.ok(with_({ leki: l }).ctx().med[id.replace('2', '')], l);
+  const c = with_({ leki: 'Spironol 50 mg, 1 tabletka rano\nmetformina 500, dwa razy dziennie; Propranolol (wieczorem)\ninsulina Lantus' }).ctx();
+  assert.deepEqual([c.munk, Object.keys(c.med), c.med.k], [['metformina', 'propranolol'], ['k', 'ins'], ['spironol']]);
+  assert.deepEqual(with_({ leki: 'brak' }).ctx().munk, []);
+  for (const l of ['Januvia sitagliptyna', 'empagliflozyna', 'pioglitazon', 'pantoprazol', 'laktuloza', 'propranolol', 'metformina', 'ursofalk', 'ryfaksymina', 'karwedilol', 'acard', 'amlodypina', 'allopurynol']) assert.deepEqual(Object.keys(with_({ leki: l }).ctx().med), [], l);
+});
+test('grejpfrut: lekarz, a przy statynie, warfarynie i takrolimusie nie', () => {
+  assert.equal(v('Grejpfrut', with_({ leki: 'metformina' })), 'ask');
+  for (const l of ['Simvasterol', 'Warfin', 'takrolimus', 'amiodaron']) { const m = with_({ leki: l }), p = m.J(m.D.find(d => d.n === 'Grejpfrut')); assert.equal(p.v, 'no', l); assert.match(p.parts[0][2], new RegExp(l, 'i')); }
+});
+test('linezolid i dojrzały ser, warfaryna i sałata', () => {
+  assert.equal(v('Ser żółty', with_({ leki: 'linezolid' })), 'no'); assert.equal(v('Jajko gotowane', with_({ leki: 'linezolid' })), 'ok');
+  const n = r.D.find(d => d.r?.some(([x]) => x === 'sałata')).n; assert.notEqual(v(n, with_({ leki: 'Sintrom' })), 'ok');
+});
+test('potas ostrzej przy eGFR poniżej 30 i dializach, z podanym powodem', () => {
+  for (const [c, w] of [[{ egfr: '22' }, 'eGFR'], [{ dializy: 'Tak' }, 'dializy'], [{ potas: '5,4' }, '5,4'], [{ leki: 'ramipril' }, 'ramipril']]) { const m = with_(c), p = m.J(m.D.find(d => d.n === 'Banan')); assert.equal(p.v, 'no'); assert.ok(p.parts.find(x => x[0] === 'Nerki')[2].includes(w), w); }
+  assert.equal(v('Banan', with_({ egfr: '45' })), 'mid');
+});
+test('wyjaśnienie pokazuje spór wątroby i nerek o białko oraz odstęp od leku', () => {
+  const why = (p, n) => { const m = with_(p), d = m.D.find(d => d.n === n); return m.whyNotes(d, m.J(d)).join(' '); }, k = 'Gotowana pierś z kurczaka';
+  assert.match(why({ watroba: 'Marskość', egfr: '38' }, k), /limit od lekarza/); assert.doesNotMatch(why({ watroba: 'Marskość' }, k), /nadmiar/); assert.doesNotMatch(why({ egfr: '38' }, k), /nadmiar/);
+  assert.match(why({ watroba: 'Marskość', dializy: 'Tak' }, k), /dializach/); assert.match(why({ leki: 'Nolicin' }, 'Mleko'), /2 godziny/); assert.doesNotMatch(why({ leki: 'Nolicin' }, 'Jabłko'), /godziny/);
+  assert.match(why({}, 'Banan'), /najostrzejsza/); assert.equal(why({}, 'Alkohol'), '');
+  assert.match(why({ insulina: 'Tak', leki: 'akarboza' }, 'Herbata z cukrem'), /glukoza z apteki/);
+});
+test('karta zasad zbiera choroby i leki, a przy pustym profilu jest pusta', () => {
+  assert.deepEqual(with_({}).careList({}), []);
+  const p = { watroba: 'Marskość', wodobrzusze: 'Tak', egfr: '38', insulina: 'Tak', waga: '68', leki: 'Spironol, Euthyrox, metformina' }, t = JSON.stringify(with_(p).careList(p));
+  for (const w of [/obie choroby/, /1,0 g na kilogram/, /przekąskę przed snem/, /spironol/i, /na czczo/, /metformina/, /sok pomarańczowy/]) assert.match(t, w);
+});
+test('zioła i lek w pytaniu: zapisany lek nie blokuje, niezapisany prosi o dopisanie', () => {
+  const m = with_({ leki: 'Simvasterol' }); assert.equal(ask(m, 'czy mogę jabłko przy simvasterolu'), 'ok'); assert.ok(load().parse('jabłko przy simvasterolu').note);
 });
