@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,labsNote,WORD,setDay:x=>{today=x}}')();
+const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik', 'odczyt'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,labsNote,mergeRead,readFields,WORD,setDay:x=>{today=x}}')();
 const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
 const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
@@ -173,4 +173,22 @@ test('przypomnienie o starych wynikach badań', () => {
   assert.match(f({ potas: '5,1', databadan: '2027-01-02' }), /z przyszłości/);
   assert.equal(f({ potas: '5,1', databadan: '2026-01-01' }, '2027-01-08'), '');
   assert.match(f({ potas: '5,1', databadan: '2026-01-01' }, '2026-12-25'), /nieaktualne/);
+});
+
+test('dane ze zdjęć: przeliczanie, łączenie i daty', () => {
+  const r = load(), F = [['l_sol', '', 'n'], ['l_bia', '', 'n'], ['l_pot', '', 'n'], ['l_cuk', '', 'n'], ['leki', '', 'a'], ['watroba', '', ['Nie wiem', 'Marskość']], ['potas', '', 'n'], ['kreatynina', '', 'n'], ['egfr', '', 'n'], ['waga', '', 'n']];
+  const go = (list, w) => { const x = r.readFields(r.mergeRead(list), F, w); return { ...x, v: Object.fromEntries(x.set.map(q => [q[0], q[1]])), h: Object.fromEntries(x.set.map(q => [q[0], q[2]])) }; };
+  let x = go([{ liczby: { l_sod: { w: '2', j: 'g' }, l_bia: { w: '1,2', j: 'g/kg' }, l_pot: { w: '2', j: 'g' }, l_cuk: { w: '4', j: 'WW' }, kreatynina: { w: '168', j: 'µmol/l' }, waga: { w: '68', j: 'kg' } }, wybor: { watroba: 'Marskość' }, pory: ['rano', 'Wieczór', '13:30'] }]);
+  assert.deepEqual(x.v, { l_sol: '5', l_bia: '82', l_pot: '2000', l_cuk: '40', watroba: 'Marskość', kreatynina: '1,9', waga: '68' });
+  assert.match(x.h.l_sol, /sód 2 g/); assert.match(x.h.l_bia, /68 kg/);
+  assert.deepEqual(x.times, ['08:00', '13:30', '20:00']);
+  assert.equal(go([{ liczby: { l_sod: { w: '2000', j: 'mg' } } }]).v.l_sol, '5');
+  assert.equal(go([{ liczby: { l_sod: { w: '2', j: 'g' }, l_sol: { w: '6', j: 'g' } } }]).v.l_sol, '6');
+  assert.equal(go([{ liczby: { l_sod: { w: '2', j: '' } } }]).v.l_sol, undefined, 'bez jednostki nie zgadujemy');
+  assert.equal(go([{ liczby: { l_bia: { w: '1,2', j: 'g/kg' } } }]).v.l_bia, undefined, 'bez wagi nie zgadujemy');
+  assert.equal(go([{ liczby: { l_bia: { w: '1,2', j: 'g/kg mc.' } } }], '70').v.l_bia, '84');
+  x = go([{ data: '2026-12-20', liczby: { potas: { w: '5,6', j: 'mmol/l' } }, tekst: { leki: 'Spironol 50 mg' } }, { liczby: { potas: { w: '4,1', j: 'mmol/l', d: '2026-06-10' }, egfr: { w: '40', j: '', d: '2026-06-10' } }, tekst: { leki: 'Spironol 50 mg' }, nieczytelne: ['sód'] }]);
+  assert.equal(x.v.potas, '5,6'); assert.equal(x.v.databadan, '2026-12-20'); assert.equal(x.v.leki, 'Spironol 50 mg');
+  assert.match(x.h.egfr, /10\.06\.2026/); assert.deepEqual(x.bad, ['sód']);
+  assert.deepEqual(go([null, {}, { liczby: { potas: null, egfr: 'x' }, wybor: null, pory: 'rano' }]).set, []);
 });

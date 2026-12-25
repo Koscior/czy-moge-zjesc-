@@ -32,7 +32,7 @@ swap('<form id="pf"></form></section>', `<form id="pf"></form>
 swap('<div id="histbox" hidden>', '<button type="button" id="install" hidden>Zainstaluj na telefonie</button><div id="histbox" hidden>');
 out('index.html', html);
 out('app.js', script);
-out('reguly.js', read('src/reguly.js') + read('src/szukaj.js') + read('src/leki.js') + read('src/dziennik.js'));
+out('reguly.js', read('src/reguly.js') + read('src/szukaj.js') + read('src/leki.js') + read('src/dziennik.js') + read('src/odczyt.js'));
 out('platform.js', read('src/platform.js'));
 out('manifest.webmanifest', JSON.stringify({
   id: '/', name: 'Czy mogę to zjeść?', short_name: 'Mogę zjeść?', lang: 'pl', start_url: '/', scope: '/', display: 'standalone',

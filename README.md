@@ -9,6 +9,7 @@ Przepisy, porcje i progi sprawdził dietetyk (informacja od właściciela z 25 g
 - `src/index.html`: cały ekran.
 - `src/reguly.js`: skład produktów, przepisy na porcje i stałe reguły. Kolor zawsze liczą reguły, nigdy AI.
 - `src/szukaj.js`: rozumienie pytania: odmiana, ilości, całe posiłki, „bez soli”.
+- `src/odczyt.js`: przeliczanie i łączenie danych, które AI przepisało ze zdjęć.
 - `src/leki.js`: przypominajka „Czy leki są wzięte?” i plik do kalendarza.
 - `test/pytania-ai.mjs`: trudne pytania do czatu na prawdziwym AI, uruchamiane ręcznie po zmianie modelu lub zasad.
 - `src/dziennik.js`: licznik dnia i dzienniczek wagi.

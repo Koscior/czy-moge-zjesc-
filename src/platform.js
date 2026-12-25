@@ -8,6 +8,8 @@ const code=()=>get('kod')||'';
 // Bez kodu formularz stoi na górze Profilu, w miejscu zdjęć. Po włączeniu schodzi na dół.
 // Wielkość tekstu ustawiamy od razu, żeby strona nie skakała po wczytaniu.
 {const n=get('conf')?.size;if(n>100)document.documentElement.style.fontSize=n+'%'}
+// Link z zaproszeniem (#kod=...) sam wpisuje kod rodziny. Część po # nie trafia na serwer.
+const invite=location.hash.match(/^#kod=(.+)$/);if(invite){try{put('kod',decodeURIComponent(invite[1]).trim())}catch{}history.replaceState(null,'',location.pathname)}
 const showAi=()=>{const on=!!code(),k=document.getElementById('kodf');document.documentElement.classList.toggle('ai',on);
  if(k)on?document.getElementById('prof').append(k):document.getElementById('photos').before(k)};showAi();
 
@@ -17,7 +19,7 @@ async function call(body,signal,kod=code()){
  const j=await r.json().catch(()=>({}));if(!r.ok)throw fail(j.code||'upstream');return j}
 // Zdjęcia zmniejszamy na telefonie: szybciej, taniej i bez danych o miejscu zrobienia.
 async function shrink(f){let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{throw fail('image_rejected')}
- const k=Math.min(1,1568/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+ const k=Math.min(1,1900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
  c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return{type:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]}}
 const list=x=>typeof x==='string'?[{role:'user',content:x}]:x;
 const sample=async(x,o={})=>{const r=await call({messages:list(x)},o.signal);o.onText?.({text:r.text});return r};
@@ -42,9 +44,13 @@ window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'ja'}:n==='sampl
 document.addEventListener('DOMContentLoaded',()=>{showAi();
  const $=i=>document.getElementById(i),st=$('kodst'),MSG={bad_code:'Kod się nie zgadza.',sampling_disabled:'Serwer AI nie jest jeszcze włączony.',offline:'Brak internetu. Spróbuj później.',bad_key:'Kod jest dobry, ale OpenAI odrzuca klucz. Sprawdź OPENAI_API_KEY w Netlify.',no_model:'Kod jest dobry, ale klucz OpenAI nie ma dostępu do modelu.'};
  if(code())$('kod').value=code();
+ // Zapisuje kod po sprawdzeniu. Zwraca pusty tekst albo opis błędu.
+ window.familyCode=async k=>{if(!k){const had=code();put('kod','');showAi();return had?'':'Wpisz kod rodziny.'}
+  try{await call({ping:true},undefined,k);put('kod',k);$('kod').value=k;showAi();return''}catch(x){return MSG[x.code]||'Coś poszło nie tak. Spróbuj jeszcze raz.'}};
  $('kodf').onsubmit=async e=>{e.preventDefault();const k=$('kod').value.trim();
   if(!k){put('kod','');showAi();st.textContent='Funkcje AI są wyłączone.';return}
-  st.textContent='Sprawdzam…';try{await call({ping:true},undefined,k);put('kod',k);showAi();st.textContent='Gotowe. Czat i zdjęcia są włączone.';$('labst').textContent='Kod przyjęty. Możesz już dodać zdjęcia wyników. Czat jest w menu na górze.';$('photos').scrollIntoView();$('photos').querySelector('h3').focus({preventScroll:true})}catch(x){st.textContent=MSG[x.code]||'Coś poszło nie tak. Spróbuj jeszcze raz.'}};
+  st.textContent='Sprawdzam…';const m=await window.familyCode(k);st.textContent=m||'Gotowe. Czat i zdjęcia są włączone.';
+  if(!m){$('labst').textContent='Kod przyjęty. Możesz już dodać zdjęcia wyników. Czat jest w menu na górze.';$('photos').scrollIntoView();$('photos').querySelector('h3').focus({preventScroll:true})}};
  let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
  $('install').onclick=()=>{ask?.prompt();$('install').hidden=true};
  addEventListener('appinstalled',()=>{$('install').hidden=true});
