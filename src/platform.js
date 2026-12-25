@@ -5,7 +5,9 @@ const PRE='zjesc:',get=k=>{try{return JSON.parse(localStorage.getItem(PRE+k))}ca
 const put=(k,v)=>localStorage.setItem(PRE+k,JSON.stringify(v));
 const fail=code=>Object.assign(new Error(code),{code});
 const code=()=>get('kod')||'';
-const showAi=()=>document.documentElement.classList.toggle('ai',!!code());showAi();
+// Bez kodu formularz stoi na górze Profilu, w miejscu zdjęć. Po włączeniu schodzi na dół.
+const showAi=()=>{const on=!!code(),k=document.getElementById('kodf');document.documentElement.classList.toggle('ai',on);
+ if(k)on?document.getElementById('prof').append(k):document.getElementById('photos').before(k)};showAi();
 
 async function call(body,signal,kod=code()){
  let r;try{r=await fetch('/api/ai',{method:'POST',signal,headers:{'content-type':'application/json','x-kod':encodeURIComponent(kod)},body:JSON.stringify(body)})}
@@ -35,12 +37,12 @@ function dictation(){if(!SR)return null;const h={};let r;
 
 window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'ja'}:n==='sample'?(code()?sample:null):n==='dictation'?dictation():null};
 
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',()=>{showAi();
  const $=i=>document.getElementById(i),st=$('kodst'),MSG={bad_code:'Kod się nie zgadza.',sampling_disabled:'Serwer AI nie jest jeszcze włączony.',offline:'Brak internetu. Spróbuj później.',bad_key:'Kod jest dobry, ale OpenAI odrzuca klucz. Sprawdź OPENAI_API_KEY w Netlify.',no_model:'Kod jest dobry, ale klucz OpenAI nie ma dostępu do modelu.'};
  if(code())$('kod').value=code();
  $('kodf').onsubmit=async e=>{e.preventDefault();const k=$('kod').value.trim();
   if(!k){put('kod','');showAi();st.textContent='Funkcje AI są wyłączone.';return}
-  st.textContent='Sprawdzam…';try{await call({ping:true},undefined,k);put('kod',k);showAi();st.textContent='Gotowe. Czat i zdjęcia są włączone.'}catch(x){st.textContent=MSG[x.code]||'Coś poszło nie tak. Spróbuj jeszcze raz.'}};
+  st.textContent='Sprawdzam…';try{await call({ping:true},undefined,k);put('kod',k);showAi();st.textContent='Gotowe. Czat i zdjęcia są włączone.';$('labst').textContent='Kod przyjęty. Możesz już dodać zdjęcia wyników. Czat jest w menu na górze.';$('photos').scrollIntoView();$('photos').querySelector('h3').focus({preventScroll:true})}catch(x){st.textContent=MSG[x.code]||'Coś poszło nie tak. Spróbuj jeszcze raz.'}};
  let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
  $('install').onclick=()=>{ask?.prompt();$('install').hidden=true};
  addEventListener('appinstalled',()=>{$('install').hidden=true});

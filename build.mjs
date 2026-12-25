@@ -25,10 +25,10 @@ swap('<style>\n:root{', `<style>
 @font-face{font-family:Figtree;src:url(/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193}
 html:not(.ai) :is([data-go=chat],.ai-only,#f .pick){display:none}html:not(.ai) nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 :root{`);
-swap('<div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3>', '<div class="note ai-only"><h3>Najłatwiej: dodaj zdjęcia</h3>');
+swap('<div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3>', '<div class="note ai-only" id="photos"><h3 tabindex="-1">Najłatwiej: dodaj zdjęcia</h3>');
 swap('<form id="pf"></form></section>', `<form id="pf"></form>
 <p class="small">Profil jest zapisany tylko w tej przeglądarce. Zniknie po wyczyszczeniu jej danych. Czat wysyła treść profilu do OpenAI, a zdjęcia i nazwy nieznanych potraw też tam trafiają. Bez kodu rodziny nic nie jest wysyłane.</p>
-<form id="kodf" class="note"><h3>Funkcje AI</h3><p>Czat, zdjęcia i rozpoznawanie składu włączają się po wpisaniu kodu rodziny.</p><label for="kod">Kod rodziny</label><input id="kod" type="password" autocomplete="off" maxlength="80"><div class="row"><button>Zapisz kod</button></div><p id="kodst" role="status"></p></form></section>`);
+<form id="kodf" class="note"><h3>Dodawanie zdjęć i czat</h3><p>Wpisz kod rodziny, a włączysz dodawanie zdjęć wyników, rozpoznawanie potraw ze zdjęcia i czat.</p><label for="kod">Kod rodziny</label><input id="kod" type="password" autocomplete="off" maxlength="80"><div class="row"><button>Zapisz kod</button></div><p id="kodst" role="status"></p></form></section>`);
 swap('<div id="histbox" hidden>', '<button type="button" id="install" hidden>Zainstaluj na telefonie</button><div id="histbox" hidden>');
 out('index.html', html);
 out('app.js', script);

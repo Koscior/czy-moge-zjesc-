@@ -49,7 +49,7 @@ Progi są w `T`, `FAT`, `SUGAR` i `PHOS` w `src/reguly.js`, a rozumienie pytań 
 
 ## Przypominajka o lekach
 
-Godziny ustawia się w profilu. Na ekranie głównym aplikacja pyta, czy leki są wzięte, od godziny przed porą do odhaczenia. Zapis zostaje na telefonie przez 7 dni. Aplikacja nie zna dawek i przy opóźnieniu odsyła do ulotki, farmaceuty lub lekarza ([zalecenia NHS](https://www.sps.nhs.uk/articles/what-should-people-do-if-they-miss-a-dose-of-their-medicine/)).
+Godziny ustawia się w profilu. Na ekranie głównym aplikacja pyta, czy leki są wzięte, od godziny przed porą do odhaczenia. Potem przypomnienie znika, a zapis z przyciskiem „Cofnij” jest w zakładce Dziś. Zapis zostaje na telefonie przez 7 dni. Aplikacja nie zna dawek i przy opóźnieniu odsyła do ulotki, farmaceuty lub lekarza ([zalecenia NHS](https://www.sps.nhs.uk/articles/what-should-people-do-if-they-miss-a-dose-of-their-medicine/)).
 
 Przy zamkniętej stronie nic nie zadzwoni: przeglądarki [nie mają zaplanowanych powiadomień](https://developer.chrome.com/docs/web-platform/notification-triggers). iPhone dostaje więc plik do kalendarza, a Android instrukcję ustawienia budzika. Własne powiadomienia wymagają serwera, który je wysyła, albo aplikacji ze sklepu.
 
