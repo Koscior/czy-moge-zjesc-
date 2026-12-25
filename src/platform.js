@@ -6,6 +6,8 @@ const put=(k,v)=>localStorage.setItem(PRE+k,JSON.stringify(v));
 const fail=code=>Object.assign(new Error(code),{code});
 const code=()=>get('kod')||'';
 // Bez kodu formularz stoi na górze Profilu, w miejscu zdjęć. Po włączeniu schodzi na dół.
+// Wielkość tekstu ustawiamy od razu, żeby strona nie skakała po wczytaniu.
+{const n=get('conf')?.size;if(n>100)document.documentElement.style.fontSize=n+'%'}
 const showAi=()=>{const on=!!code(),k=document.getElementById('kodf');document.documentElement.classList.toggle('ai',on);
  if(k)on?document.getElementById('prof').append(k):document.getElementById('photos').before(k)};showAi();
 

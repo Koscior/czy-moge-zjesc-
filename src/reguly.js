@@ -154,7 +154,7 @@ const P={
  'tofu':[14,237,2.8,8.7,17.3,0,190], // 16426
 };
 
-// Przepisy na JEDNĄ porcję, w gramach po ugotowaniu. To wartości robocze do sprawdzenia przez dietetyka.
+// Przepisy na JEDNĄ porcję, w gramach po ugotowaniu. Sprawdzone przez dietetyka w grudniu 2026 (informacja od właściciela).
 const amounts=s=>s?s.split(', ').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]}):[];
 const KEYS=['sol','pot','cuk','tlu','bia','slo','fos'];
 function sum(list){const r=KEYS.map(()=>0);
@@ -389,7 +389,7 @@ function mix(names){const a=Object.entries(Array.isArray(names)?Object.fromEntri
 
 // Limity z profilu. Liczba spoza zakresu to najpewniej pomyłka lub inna jednostka, więc traktujemy ją jak brak limitu.
 const LIM=[['l_sol','sol',1,10],['l_pot','pot',1000,6000],['l_cuk','cuk',10,150],['l_bia','bia',20,200]];
-const SAMPLE={sol:5,pot:2000,cuk:45,bia:70}; // przykład dla pustego profilu, to nie są zalecenia
+const SAMPLE={sol:5,pot:2000,cuk:45,bia:70}; // tylko do przykładowej odpowiedzi na ekranie startowym, to nie są zalecenia
 let lim={...SAMPLE};
 const num=s=>{const m=String(s??'').replace(/(\d)[\s\u00a0](?=\d{3}(?!\d))/g,'$1').replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
 const limitOf=(k,raw)=>{const[,,lo,hi]=LIM.find(l=>l[1]===k),v=num(raw);return v>=lo&&v<=hi?v:0};

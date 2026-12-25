@@ -2,7 +2,7 @@
 
 PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i cukrzycy.
 
-**To prototyp.** Przepisy, porcje i progi są robocze i nie zostały sprawdzone przez dietetyka.
+Przepisy, porcje i progi sprawdził dietetyk (informacja od właściciela z 25 grudnia 2026). Po każdej ich zmianie potrzebne jest ponowne sprawdzenie. Limity każda osoba wpisuje sama, według zaleceń lekarza. Bez limitów większość odpowiedzi to „Zapytaj lekarza”.
 
 ## Jak to działa
 
@@ -10,6 +10,7 @@ PWA, która pokazuje, czy danie pasuje do diety przy chorej wątrobie, nerkach i
 - `src/reguly.js`: skład produktów, przepisy na porcje i stałe reguły. Kolor zawsze liczą reguły, nigdy AI.
 - `src/szukaj.js`: rozumienie pytania: odmiana, ilości, całe posiłki, „bez soli”.
 - `src/leki.js`: przypominajka „Czy leki są wzięte?” i plik do kalendarza.
+- `test/pytania-ai.mjs`: trudne pytania do czatu na prawdziwym AI, uruchamiane ręcznie po zmianie modelu lub zasad.
 - `src/dziennik.js`: licznik dnia i dzienniczek wagi.
 - `src/platform.js`: zapis profilu w przeglądarce, dyktowanie i połączenie z AI.
 - `src/sw.js`: praca bez internetu.

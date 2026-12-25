@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROFIL, PYTANIA, WYMYSLONE } from './pacjentka.mjs';
 
-const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,WORD,setDay:x=>{today=x}}')();
+const load = () => new Function(['reguly', 'szukaj', 'leki', 'dziennik'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('') + ';return{D,I,P,LIM,RANK,lim,J,judge,smaller,mix,limitOf,plus,num,names,times,near,salted,setCtx,parse,find,similar,sig,BAN,T,doses,mark,cleanTimes,icsFile,eaten,dayTotal,recent,weightNote,labsNote,WORD,setDay:x=>{today=x}}')();
 const chora = () => { const m = load(); for (const l of m.LIM) m.lim[l[1]] = m.limitOf(l[1], PROFIL[l[0]]); m.setCtx(PROFIL); return m; };
 const ask = (m, q) => { const p = m.parse(q); return p.d ? m.J(p.d).v : '?'; };
 const r = load(), dish = n => r.D.find(d => d.n === n), v = (n, m = r) => m.J(m.D.find(d => d.n === n)).v;
@@ -161,4 +161,16 @@ test('waga: szybkie zmiany i zwykłe wahania', () => {
   assert.equal(w({ '2026-12-30': 68, '2027-01-02': 70.5 }), 'up');
   assert.equal(w({ '2026-12-24': 70 }), '');
   assert.deepEqual(Object.keys(r.recent({ '2026-11-01': 1, '2026-12-24': 2, '2026-12-01': 3 }, new Date(2026, 11, 24))), ['2026-12-01', '2026-12-24']);
+});
+
+test('przypomnienie o starych wynikach badań', () => {
+  const r = load(), now = new Date(2026, 11, 25, 9), f = (p, s) => r.labsNote(p, now, s);
+  assert.equal(f({}), '');
+  assert.equal(f({ databadan: '2020-01-01' }), '');
+  assert.match(f({ potas: '5,1' }), /Dopisz datę/);
+  assert.equal(f({ potas: '5,1', databadan: '2026-09-26' }), '');
+  assert.match(f({ potas: '5,1', databadan: '2026-09-25' }), /91 dni/);
+  assert.match(f({ potas: '5,1', databadan: '2027-01-02' }), /z przyszłości/);
+  assert.equal(f({ potas: '5,1', databadan: '2026-01-01' }, '2027-01-08'), '');
+  assert.match(f({ potas: '5,1', databadan: '2026-01-01' }, '2026-12-25'), /nieaktualne/);
 });

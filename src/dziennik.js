@@ -21,3 +21,10 @@ function weightNote(log){const a=Object.entries(log||{}).sort(),n=a.length;if(n<
  if(last-up[1]>=2)return{level:'up',text:`Waga wzrosła o ${kg(last-up[1])} kg w ${days(up[0])}. To może być zbierająca się woda. Zadzwoń do lekarza lub poradni jeszcze dziś. Przy duszności, gorączce lub bólu brzucha dzwoń na 112.`};
  if(down)return{level:'down',text:`Waga spadła o ${kg(down[1]-last)} kg w ${days(down[0])}. To szybko. Zadzwoń do lekarza, zwłaszcza przy lekach moczopędnych. Nie zmieniaj leków bez niego.`};
  const c=last-prev[0][1];return{level:'',text:`Zmiana w ${days(prev[0][0])}: ${c>0?'+':''}${kg(c)} kg.`}}
+
+// Wyniki badań się starzeją. Po 90 dniach albo bez daty przypominamy, chyba że ktoś odłożył to na później.
+const LABS=['potas','egfr','kreatynina','fosfor','sod','albumina','hba1c','glukoza'],OLD=90;
+function labsNote(p,now,snooze=''){if(!LABS.some(k=>p[k])||snooze>dayKey(now))return'';
+ if(!p.databadan)return'Dopisz datę badań, a przypomnę, gdy wyniki będą stare.';
+ const days=Math.round((new Date(dayKey(now)+'T12:00')-new Date(p.databadan+'T12:00'))/864e5);
+ return days<0?'Data badań jest z przyszłości. Popraw ją.':days>OLD?`Zapisane wyniki mają ${days} dni i mogą być nieaktualne. Zapytaj lekarza, czy powtórzyć badania.`:''}

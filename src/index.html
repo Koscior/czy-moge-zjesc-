@@ -1,49 +1,49 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>Czy mogę to zjeść?</title>
-<meta name="claude:search" content="Prototyp strony na telefon do sprawdzania potraw przy chorej wątrobie, nerkach i cukrzycy. Wpisuje się, mówi lub fotografuje danie, a talerz z trzema kolorowymi polami pokazuje odpowiedź: można, mało lub po zmianie, nie albo zapytaj lekarza. Ma też propozycje posiłków, czat i profil uzupełniany ze zdjęć wyników. Oceny są przykładowe. Asystent diety.">
+<meta name="claude:search" content="Strona na telefon do sprawdzania potraw przy chorej wątrobie, nerkach i cukrzycy. Wpisuje się, mówi lub fotografuje danie, a talerz z trzema kolorowymi polami pokazuje odpowiedź: można, mało lub po zmianie, nie albo zapytaj lekarza. Ma też propozycje posiłków, czat i profil uzupełniany ze zdjęć wyników. Oceny wynikają z limitów wpisanych w profilu. Asystent diety.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1017);--ink:light-dark(#24101b,#f8ecf2);--soft:light-dark(#f8eaf0,#321c28);--line:light-dark(#b98da1,#7d5568);--beet:#7d1844;--link:light-dark(#7d1844,#ff9fc4);--ok:#1f7a45;--mid:#f2b01e;--no:#c4271b;--ask:#6b6470}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:800}h2{font-size:26px;line-height:1.15;font-weight:800}h3{font-size:19px;line-height:1.3}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.75rem,7vw,2.875rem);line-height:1.05;font-weight:800}h2{font-size:1.625rem;line-height:1.15;font-weight:800}h3{font-size:1.1875rem;line-height:1.3}
 h2:focus,h3:focus{outline:0}
 .w{max-width:1000px;margin:auto;padding:0 max(18px,4vw)}
-button,.pick{font:600 18px/1.2 Figtree,system-ui,sans-serif;min-height:50px;padding:12px 18px;border-radius:12px;border:2px solid var(--link);background:transparent;color:var(--link);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button,.pick{font:600 1.125rem/1.2 Figtree,system-ui,sans-serif;min-height:50px;padding:12px 18px;border-radius:12px;border:2px solid var(--link);background:transparent;color:var(--link);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .main{background:var(--beet);border-color:var(--beet);color:#fff}button:disabled{opacity:.55;cursor:wait}
-input,select,textarea{font:18px/1.4 Figtree,system-ui,sans-serif;width:100%;min-height:50px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{min-height:96px;resize:vertical}
+input,select,textarea{font:1.125rem/1.4 Figtree,system-ui,sans-serif;width:100%;min-height:50px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{min-height:96px;resize:vertical}
 :focus-visible,.pick:focus-within{outline:3px solid #f2b01e;outline-offset:2px}
 .hide{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden}[hidden]{display:none!important}
-.row{display:flex;flex-wrap:wrap;gap:10px}.small{font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.small{font-size:1rem}
 .note{background:var(--soft);border-radius:12px;padding:14px 16px}.note>*+*{margin-top:8px}.bad{background:var(--no);color:#fff}
 header{background:var(--beet);color:#fff;padding:22px 0 24px}header .w{display:grid;gap:16px}
-header .top{display:flex;justify-content:space-between;align-items:start;gap:14px}
+header .top h1{flex:1 1 9rem}header .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:14px}
 #sos{background:#fff;color:#a01c12;border-color:#fff;flex:none}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-nav button{color:#fff;border-color:transparent;padding:10px 2px;font-size:16px}nav button[aria-current=page]{background:#fff;color:var(--beet)}
-#f{display:grid;gap:10px}#f input[type=text]{background:#fff;color:#24101b;border-color:#fff;font-size:20px;min-height:58px}#f input::placeholder{color:#6b5a63}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{flex:1 1 auto;color:#fff;border-color:transparent;padding:10px 4px;font-size:1rem}nav button[aria-current=page]{background:#fff;color:var(--beet)}
+#f{display:grid;gap:10px}#f input[type=text]{background:#fff;color:#24101b;border-color:#fff;font-size:1.25rem;min-height:58px}#f input::placeholder{color:#6b5a63}
 #f .main{background:var(--mid);border-color:var(--mid);color:#24101b;flex:1 1 130px}#f .pick,#mic{color:#fff;border-color:#fff;flex:1 1 130px}
 #list{display:grid;gap:8px}#list button{background:#fff;color:#24101b;border-color:#fff;justify-content:flex-start;text-align:left}
 main.w{padding-top:26px;padding-bottom:30px;display:grid;gap:20px}section{display:grid;gap:18px}
 #res{display:grid;gap:22px;scroll-margin-top:14px}.plate{width:min(100%,340px);margin:auto;display:block}
-.org{display:grid;gap:14px}.org .r{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:start}
-.tag{border-radius:8px;padding:5px 6px;text-align:center;font-weight:600;font-size:16px;flex:none}
+.org{display:grid;gap:14px}.org .r{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-start}.org .r .tag{width:7rem}.org .r p{flex:1 1 10rem}
+.tag{border-radius:8px;padding:5px 6px;text-align:center;font-weight:600;font-size:1rem;flex:none}
 .ok{background:var(--ok);color:#fff}.mid{background:var(--mid);color:#24101b}.no{background:var(--no);color:#fff}.ask{background:var(--ask);color:#fff}
 dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}dd{margin:0}
 .cols{display:grid;gap:18px}.cols>div{display:grid;gap:8px;align-content:start}
-.li{justify-content:space-between;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:12px 0;text-align:left;font-weight:400}.li b,.li small{display:block}.li small{font-size:16px}
+.li{justify-content:space-between;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:12px 0;text-align:left;font-weight:400}.li b,.li small{display:block}.li small{font-size:1rem}
 @media(min-width:680px){#res{grid-template-columns:320px minmax(0,1fr);align-items:center}.cols{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .meal{display:grid;gap:4px}.meal .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #log{display:grid;gap:12px}.m{padding:12px 16px;border-radius:14px;white-space:pre-wrap;max-width:min(92%,640px);background:var(--soft);justify-self:start}.m.me{background:var(--beet);color:#fff;justify-self:end}
-#pf{display:grid;gap:26px}fieldset{border:0;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}legend{font-weight:800;font-size:22px;margin-bottom:12px;padding:0}
-.f{display:grid;gap:5px}.f.wide{grid-column:1/-1}.f label{font-weight:600}.f span{font-size:16px}.f.new input,.f.new select,.f.new textarea{border:3px solid var(--mid)}
-.opt{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}.opt.amt{grid-template-columns:minmax(0,1fr) 140px}.opt input{width:28px;height:28px;min-height:0;accent-color:var(--beet)}
+#pf{display:grid;gap:26px}fieldset{border:0;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}legend{font-weight:800;font-size:1.375rem;margin-bottom:12px;padding:0}
+.f{display:grid;gap:5px}.f.wide{grid-column:1/-1}.f label{font-weight:600}.f span{font-size:1rem}.f.new input,.f.new select,.f.new textarea{border:3px solid var(--mid)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}.opt.amt{grid-template-columns:minmax(0,1fr) 8.75rem}.opt input{width:28px;height:28px;min-height:0;accent-color:var(--beet)}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}.bar i.mid{background:var(--mid)}.bar i.no{background:var(--no)}
-#paper{display:grid;gap:16px}#day .opt,#wlist .opt{padding:6px 0}#paper table{border-collapse:collapse;width:100%;font-size:16px}#paper th,#paper td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}#paper th,#paper table td:not([colspan]):not(:first-child){overflow-wrap:normal}
-@media print{:root{color-scheme:light!important;--bg:#fff;--ink:#000;--line:#888}body{font-size:12pt}header,footer,.noprint,#urgent,#labalert{display:none!important}main.w{padding:0;max-width:none}#paper table{font-size:10pt}#paper tr{break-inside:avoid}}
+#paper{display:grid;gap:16px;overflow-x:auto}#day .opt,#wlist .opt{padding:6px 0}#paper table{border-collapse:collapse;width:100%;font-size:1rem}#paper th,#paper td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}#paper th,#paper table td:not([colspan]):not(:first-child){overflow-wrap:normal}
+@media print{#paper{overflow:visible}:root{color-scheme:light!important;--bg:#fff;--ink:#000;--line:#888}body{font-size:12pt}header,footer,.noprint,#urgent,#labalert{display:none!important}main.w{padding:0;max-width:none}#paper table{font-size:10pt}#paper tr{break-inside:avoid}}
 </style></head><body>
 <header><div class="w">
 <div class="top"><h1>Czy mogę to zjeść?</h1><button id="sos" type="button" aria-expanded="false" aria-controls="urgent">Pilne 112</button></div>
@@ -60,7 +60,8 @@ dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap
 <p>Osoba przytomna, która może połykać, od razu pije coś słodkiego, na przykład herbatę z 3 łyżeczkami cukru, albo bierze glukozę. Zmierz cukier ponownie po 15 minutach. Jeśli nadal jest niski, powtórz. Potem zjedz posiłek. Jeśli lekarz dał inne zalecenia, trzymaj się ich.</p>
 <p><b>Osoba nieprzytomna:</b> nic nie podawaj do ust i dzwoń na 112.</p><button type="button" id="closeu">Zamknij</button></div>
 <div id="labalert" class="note bad" role="alert" hidden></div>
-<section id="check"><div id="pills" class="note" hidden></div><div id="res"></div><div id="histbox" hidden><h2>Ostatnio sprawdzane</h2><div id="hist"></div><button type="button" id="clear" style="margin-top:14px">Wyczyść historię</button></div><button type="button" id="pillset" hidden>Ustaw przypomnienie o lekach</button></section>
+<section id="start" hidden><p id="obn" class="small"></p><h2 tabindex="-1" id="obh"></h2><form id="obf" style="display:grid;gap:18px"></form></section>
+<section id="check"><h2 class="hide">Sprawdzanie dania</h2><div id="setup" class="note" hidden><h3>Najpierw wpisz limity</h3><p>Bez limitów od lekarza lub dietetyka większość odpowiedzi to „Zapytaj lekarza”.</p><button type="button" class="main" data-ob="1">Wpisz limity</button></div><div id="pills" class="note" hidden></div><div id="stale" class="note" hidden></div><div id="res"></div><div id="histbox" hidden><h2>Ostatnio sprawdzane</h2><div id="hist"></div><button type="button" id="clear" style="margin-top:14px">Wyczyść historię</button></div><button type="button" id="pillset" hidden>Ustaw przypomnienie o lekach</button></section>
 <section id="ingr" hidden><h2 tabindex="-1">Czy to jest w tej potrawie?</h2><p id="ingp"></p><div id="ings"></div><label for="add">Dodaj brakujący składnik</label><select id="add"></select><p id="other" class="note" hidden></p><div class="row"><button type="button" class="main" id="ingok">Tak, pokaż odpowiedź</button><button type="button" data-go="check">Wróć</button></div></section>
 <section id="meals" hidden><h2 tabindex="-1">Dziś</h2>
 <div id="pilld" class="note" hidden></div>
@@ -75,9 +76,11 @@ dl{margin:0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap
 <form id="lf" class="note"><h3 id="lfh" tabindex="-1">Przypomnienie o lekach</h3><p>O tych godzinach aplikacja zapyta: „Czy leki są wzięte?”.</p><div id="ltimes" style="display:grid;gap:10px"></div><div class="row"><button type="button" id="ladd">Dodaj godzinę</button><button class="main">Zapisz godziny</button></div><p id="lst" role="status"></p>
 <div id="lalarm" hidden><p><b>Gdy aplikacja jest zamknięta, sama nie zadzwoni.</b> <span id="lhow"></span></p><button type="button" id="lics">Dodaj do kalendarza</button></div></form>
 <div class="note"><h3>Kartka na wizytę</h3><p>Limity, leki, waga i to, co było jedzone, na jednej kartce dla lekarza lub dietetyka.</p><button type="button" data-go="sheet">Pokaż kartkę</button></div>
+<div class="note"><h3 id="sizet">Wielkość tekstu</h3><div class="row" role="group" aria-labelledby="sizet" id="sizes"></div></div>
+<div class="note"><h3>Ustawianie krok po kroku</h3><p>Limity, leki i przypomnienia, po kolei. Najlepiej z opiekunem.</p><button type="button" data-ob="0">Zacznij ustawianie</button></div>
 <p id="proft"></p><form id="pf"></form></section>
 </main>
-<footer class="w small" style="padding-bottom:40px"><p><b>Prototyp. Oceny czekają na sprawdzenie przez dietetyka, nie kieruj się nimi przy jedzeniu.</b> Aplikacja podpowiada i ułatwia wybór, ale nie zastępuje porady. Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
+<footer class="w small" style="padding-bottom:40px"><p>Aplikacja podpowiada i ułatwia wybór, ale nie zastępuje porady. Pierwszeństwo mają zawsze zalecenia lekarza i dietetyka. Nie zmieniaj leków ani insuliny na podstawie tej strony.</p></footer>
 <script>
 /*REGULY*/
 </script>
@@ -91,7 +94,7 @@ const plate=(v,parts)=>`<svg class="plate" viewBox="0 0 340 340" role="img" aria
 
 let first=true,cur=null,view='check',prof={},ready='wait',chat=[],hist=[],own=[],store=null,busy=false,ctl=null,pend=null,rot={};
 const dirty=new Set();
-function go(v,quiet){view=v;for(const s of['check','ingr','meals','chat','prof','sheet'])$(s).hidden=s!==v;$('f').hidden=v!=='check';
+function go(v,quiet){view=v;for(const s of['start','check','ingr','meals','chat','prof','sheet'])$(s).hidden=s!==v;$('f').hidden=v!=='check';document.querySelector('nav').hidden=v==='start';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(v==='meals'){drawDay();drawWeight();meals()}if(v==='sheet')drawSheet();if(v==='chat')drawChat();if(v==='prof')fill();if(!quiet&&v!=='check'){scrollTo(0,0);$(v).querySelector('h2').focus({preventScroll:true})}keep()}
 const qOf=d=>esc(d.q||d.n);
@@ -152,7 +155,7 @@ function sheetData(){const n=new Date(),d=k=>k.split('-').reverse().join('.'),f=
  days:Object.entries(f).filter(([k,l])=>k>=since&&l.length).reverse().map(([k,l])=>{const t=dayTotal(l);return[d(k).slice(0,5),...['sol','pot','bia','cuk'].map(q=>v(q,t.x[q])),l.map(e=>e.t.replace(/^0/,'')+' '+e.n).join('; ')+(t.unknown.length?' (nie policzono: '+t.unknown.join(', ')+')':'')]}),
  w:Object.entries(recent(diary.w,n)).reverse().map(([k,x])=>[d(k),String(x).replace('.',',')+' kg']),wn:weightNote(diary.w).level?weightNote(diary.w).text:'',
  pills:leki.t.length?Object.entries(leki.log).sort().reverse().map(([k,x])=>[d(k),leki.t.map(t=>hour(t)+': '+(x[t]?'wzięte '+hour(x[t]):'nie odhaczono')).join(', ')]):[]}}
-const NOTE='Sól, potas, białko i węglowodany to szacunek z typowych przepisów, a nie pomiar. Dni mogą być niepełne. Dane wpisał użytkownik aplikacji „Czy mogę to zjeść?” (prototyp).';
+const NOTE='Sól, potas, białko i węglowodany to szacunek z typowych przepisów, a nie pomiar. Dni mogą być niepełne. Dane wpisał użytkownik aplikacji „Czy mogę to zjeść?”.';
 function drawSheet(){const s=sheetData(),tb=(h,r)=>`<table>${h?`<tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr>`:''}${r.map(q=>`<tr>${q.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`,none='<p>Brak zapisów.</p>';
  $('paper').innerHTML=`<h2 tabindex="-1">Kartka na wizytę, ${s.date}</h2><p>Imię i nazwisko: ______________________________</p><h3>Limity używane w aplikacji</h3>${tb('',s.lims)}<h3>Zdrowie i leki</h3>${s.prof.length?tb('',s.prof):none}${s.wn?`<p><b>${esc(s.wn)}</b></p>`:''}<h3>Waga, ostatnie 30 dni</h3>${s.w.length?tb('',s.w):none}<h3>Jedzenie, ostatnie 14 dni</h3>${s.days.length?`<table><tr>${['Dzień','Sól','Potas','Białko','Węglow.'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr>${s.days.map(q=>`<tr>${q.slice(0,5).map(x=>`<td>${esc(x)}</td>`).join('')}</tr><tr><td colspan="5">${esc(q[5])}</td></tr>`).join('')}</table>`:none}${s.pills.length?'<h3>Odhaczone leki, ostatnie 7 dni</h3>'+tb('',s.pills):''}<h3>Uwagi lekarza lub dietetyka</h3><p>Sól: ______ g &nbsp; Potas: ______ mg &nbsp; Białko: ______ g &nbsp; Węglowodany na posiłek: ______ g</p><p>________________________________________</p><p class="small">${NOTE}</p>`}
 const sheetText=()=>{const s=sheetData(),b=(t,r)=>r.length?['',t,...r.map(q=>q.join(' | '))]:[];return['Kartka na wizytę, '+s.date,...b('LIMITY',s.lims),...b('ZDROWIE I LEKI',s.prof),...(s.wn?['',s.wn]:[]),...b('WAGA',s.w),...b('JEDZENIE (sól | potas | białko | węglowodany)',s.days),...b('LEKI',s.pills),'',NOTE].join('\n')};
@@ -162,7 +165,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){setToday(
 
 let base=null,asked='';
 // d: potrawa z bazy, własna albo złożony posiłek. info: wynik parse(), gdy czegoś nie rozpoznano. f: ile porcji.
-function show(d,{name='',example,info,f=1,note='',keepView}={}){setToday();base=d;cur=d;asked=name||asked;if(d)d=times(d,f);cooked=d||{n:name,un:1,r:[],x:{}};const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
+function show(d,{name='',example,info,f=1,note='',keepView}={}){setToday();base=d;cur=d;asked=name||asked;if(d)d=times(d,f);cooked=d||{n:name,un:1,r:[],x:{}};const real=lim;if(example)lim={...SAMPLE};const r=d?J(d):{v:'ask',parts:[]};go('check',1);$('q').value='';hints();
  const sum=!d?(info?.either?'Wybierz jedną z tych potraw.':info?.rest.length?'Nie znam: '+info.rest.join(', ')+'. Wolę nie zgadywać.':'Nie znam tej potrawy. Wolę nie zgadywać.'):r.v==='no'?'Lepiej wybierz coś innego.':r.v==='ask'?(DOCSUM[d.flag]||(d.un?'Nie znam całego składu.':'Brakuje limitów w profilu.')):(d.items?'Policzyłem cały posiłek razem.':'Porcja: '+porOf(d)+'.');
  const more=[note||info?.note];if(d&&near(d))more.push('To blisko granicy. Nie dokładaj i nie dosalaj.');const s=d&&salted(d);if(s)more.push('Oceniam wersję bez soli. Posolona: '+WORD[s].toLowerCase()+'.');
  let fix='',alt='';
@@ -175,9 +178,9 @@ function show(d,{name='',example,info,f=1,note='',keepView}={}){setToday();base=
  const ate=example||info?.either?'':`<div id="ate"><h3>Dzienniczek</h3><p>${r.v==='no'?'Jeśli to już zjedzone, zapisz, żeby licznik dnia był prawdziwy.':'Po zjedzeniu zapisz, a policzę cały dzień.'}</p><button type="button" id="eat">Zjedzone</button></div>`;
  const size=d&&!d.flag&&!example&&d.r?.length?`<div><h3 id="sizeh">Ile zjesz?</h3><div class="row" role="group" aria-labelledby="sizeh">${[[.5,'Połowę'],[1,'Tyle'],[2,'Dwa razy tyle']].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===f}"${k===f?' class="main"':''}>${t}</button>`).join('')}</div></div>`:'';
  const alg=has('alergie')&&(ctx.alg.length||ctx.unk.length)?`<div class="note"><h3>Alergie</h3>${ctx.alg.length?`<p>Sprawdzam: ${esc(ctx.alg.map(g=>g[0]).join(', '))}. Znam tylko typowy skład, więc przeczytaj etykietę.</p>`:''}${ctx.unk.length?`<p><b>Nie umiem sprawdzić: ${esc(ctx.unk.join(', '))}.</b> Upewnij się, że nie ma tego w potrawie.</p>`:''}</div>`:'';
- $('res').innerHTML=(info?.either?'<span></span>':plate(r.v,r.parts))+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład.</p>':'<p class="small">To podpowiedź wyliczona z limitów, a nie porada lekarska. Skonsultuj ją z lekarzem lub dietetykiem.</p>'}<p><b>${esc(sum)}</b></p>${more.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w&&w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
+ $('res').innerHTML=(info?.either?'<span></span>':plate(r.v,r.parts))+`<div class="org"><h2 tabindex="-1" id="verdict">${esc(d?d.n:name)}</h2>${example?'<p class="small">Tak wygląda odpowiedź. To przykład na wymyślonych limitach.</p>':'<p class="small">To podpowiedź wyliczona z limitów, a nie porada lekarska. Skonsultuj ją z lekarzem lub dietetykiem.</p>'}<p><b>${esc(sum)}</b></p>${d&&!d.un&&r.v==='ask'&&LIM.some(([,q])=>!lim[q])?'<button type="button" data-ob="1">Wpisz limity</button>':''}${more.filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${r.parts.map(([o,v,w])=>`<div class="r"><span class="tag ${v}">${STATE[v]}</span><p><b>${o}.</b> ${esc(w&&w[0].toUpperCase()+w.slice(1))}.</p></div>`).join('')}${r.parts.some(x=>x[0]==='Cukier'&&x[1]!=='ok')?'<button type="button" id="low">Mam teraz niski cukier</button>':''}</div>`
  +`<div class="cols">${size}${ate}${parts}${help}${fix}${alt}${d&&!d.flag&&d.r?.length?`<div><h3>${d.items?'Ile jest w posiłku':'Ile jest w porcji'}</h3><dl>${[['Sól','sol'],['Potas','pot'],['Białko','bia'],['Węglowodany','cuk']].map(([n,k])=>`<div><dt>${n}</dt><dd><b>${show1(k,d.x[k])}</b>${lim[k]?` z ${show1(k,lim[k])} ${k==='cuk'?'na posiłek':'na dobę'}`:', brak limitu'}</dd></div>`).join('')}</dl><p class="small">To szacunek dla typowego przepisu.</p></div>`:''}${d?.own?`<div><h3>Skład podany przez Ciebie</h3><p>${esc(ownText(d.own))}</p></div>`:''}${alg}</div>`;
- first=!!example;if(example)return;
+ lim=real;first=!!example;if(example)return;
  if(keepView){document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});return}
  $('res').scrollIntoView();$('verdict').focus({preventScroll:true});
  if(d){const q=base.q||base.n;hist=[q,...hist.filter(x=>x!==q)].slice(0,8);drawHist();save('history',{n:hist})}}
@@ -228,10 +231,11 @@ const G=[
 const F=G.flatMap(g=>g[1]);
 $('pf').innerHTML=G.map(([t,fs])=>`<fieldset><legend>${t}</legend>${fs.map(([i,l,k])=>`<div class="f${k==='a'?' wide':''}" id="w-${i}"><label for="p-${i}">${l}</label>${Array.isArray(k)?`<select id="p-${i}">${k.map(o=>`<option>${o}</option>`).join('')}</select>`:k==='a'?`<textarea id="p-${i}" maxlength="4000"></textarea>`:`<input id="p-${i}" ${k==='d'?'type="date"':`type="text" maxlength="40" inputmode="decimal"`}>`}<span id="h-${i}"></span></div>`).join('')}</fieldset>`).join('')+'<div class="stack"><button class="main" id="save">Zapisz profil</button><p id="pst" role="status"></p></div>';
 const has=k=>prof[k]&&prof[k]!=='Nie wiem',empty=()=>!F.some(([k])=>has(k));
-function setLim(){const sample=ready==='ok'&&empty();const odd=[];for(const[k,s]of LIM){lim[s]=sample?SAMPLE[s]:limitOf(s,prof[k]);if(!lim[s]&&has(k))odd.push(F.find(f=>f[0]===k)[1])}
- setCtx(prof);const k=num(prof.potas),na=num(prof.sod),kg=num(prof.waga),days=prof.databadan?Math.floor((Date.now()-new Date(prof.databadan+'T12:00'))/864e5):0;
+function setLim(){const odd=[];for(const[k,s]of LIM){lim[s]=limitOf(s,prof[k]);if(!lim[s]&&has(k))odd.push(F.find(f=>f[0]===k)[1])}
+ setCtx(prof);const k=num(prof.potas),na=num(prof.sod),kg=num(prof.waga);
  const bad=k>=6||k<3||na<125;$('labalert').hidden=!bad;$('labalert').textContent=bad?(na<125?`Zapisany sód to ${prof.sod} mmol/l. To bardzo niski wynik.`:`Zapisany potas to ${prof.potas} mmol/l. To może być groźne dla serca.`)+' Jeśli lekarz nie zna jeszcze tego wyniku, skontaktuj się z nim od razu, a przy splątaniu, osłabieniu, kołataniu serca lub duszności dzwoń na 112.':'';
- $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':sample?`Profil jest pusty, więc aplikacja liczy na przykładowych limitach: sól ${SAMPLE.sol} g, potas ${SAMPLE.pot} mg i białko ${SAMPLE.bia} g na dobę, węglowodany ${SAMPLE.cuk} g na posiłek. To nie są zalecenia.`:'')+(odd.length?' Sprawdź liczbę i jednostkę: '+odd.join(', ')+'. Ta wartość wygląda na pomyłkę, więc jej nie używam.':'')+(lim.bia&&!sample&&kg>=30&&lim.bia/kg<.8?` Limit białka to tylko ${(lim.bia/kg).toFixed(1).replace('.',',')} g na kilogram. Przy chorej wątrobie to może być za mało, więc potwierdź go u lekarza.`:'')+(ctx.k?' Potas oceniam ostrzej, bo wynik badań lub leki na to wskazują.':'')+(days>90?` Wyniki badań mają ${days} dni. Zapytaj lekarza, czy je powtórzyć.`:'')+' Ocena dotyczy jednej porcji lub jednego posiłku. Dolicza też to, co dziś zapisano przyciskiem „Zjedzone”. Z leków biorę pod uwagę tylko te, które podnoszą potas, oraz warfarynę i acenokumarol. Płynów nie liczę.'}
+ $('proft').textContent=(ready==='err'?'Nie udało się wczytać profilu. Odśwież stronę.':LIM.every(([,q])=>!lim[q])?'Wpisz limity od lekarza lub dietetyka. Bez nich większość odpowiedzi to „Zapytaj lekarza”.':'')+(odd.length?' Sprawdź liczbę i jednostkę: '+odd.join(', ')+'. Ta wartość wygląda na pomyłkę, więc jej nie używam.':'')+(lim.bia&&kg>=30&&lim.bia/kg<.8?` Limit białka to tylko ${(lim.bia/kg).toFixed(1).replace('.',',')} g na kilogram. Przy chorej wątrobie to może być za mało, więc potwierdź go u lekarza.`:'')+(ctx.k?' Potas oceniam ostrzej, bo wynik badań lub leki na to wskazują.':'')+' Ocena dotyczy jednej porcji lub jednego posiłku. Dolicza też to, co dziś zapisano przyciskiem „Zjedzone”. Z leków biorę pod uwagę tylko te, które podnoszą potas, oraz warfarynę i acenokumarol. Płynów nie liczę.';
+ $('setup').hidden=ready!=='ok'||LIM.some(([,q])=>lim[q]);drawStale()}
 const fill=()=>{setLim();for(const[k,,t]of F)if(!dirty.has('p-'+k))$('p-'+k).value=prof[k]||(Array.isArray(t)?t[0]:'')};
 const save=(k,v)=>store?.[k]?.set(v).catch(()=>{});
 
@@ -277,10 +281,39 @@ Odpowiedz tylko obiektem JSON: {"liczby":{"potas":{"w":"4,8","j":"mmol/l"}},"wyb
  }catch(x){st.textContent=err(x)}$('labs').value='';lock(false);keep()};
 $('pf').onsubmit=async e=>{e.preventDefault();const st=$('pst');if(busy)return;await loaded;if(ready!=='ok'){st.textContent='Profil nie został wczytany. Odśwież stronę przed zapisem.';return}
  const n={};for(const[k]of F){const v=$('p-'+k).value.trim();if(v&&v!=='Nie wiem')n[k]=v}lock(true);st.textContent='Zapisuję…';
- try{if(store)await store.profile.set(n);prof=n;for(const[k]of F){dirty.delete('p-'+k);$('w-'+k).classList.remove('new');$('h-'+k).textContent=''}setLim();
+ const old=prof;try{if(store)await store.profile.set(n);prof=n;for(const[k]of F){dirty.delete('p-'+k);$('w-'+k).classList.remove('new');$('h-'+k).textContent=''}setLim();
   const miss=LIM.filter(([k,s])=>!lim[s]).map(([k])=>F.find(f=>f[0]===k)[1].split(' (')[0].toLowerCase());
-  st.textContent=(store?'Zapisano.':'Zapamiętano do zamknięcia strony, bo trwały zapis jest tu niedostępny.')+(miss.length?' Brakuje limitów: '+miss.join(', ')+'. Do tego czasu część odpowiedzi to „Zapytaj lekarza”.':'')
+  st.textContent=(store?'Zapisano.':'Zapamiętano do zamknięcia strony, bo trwały zapis jest tu niedostępny.')+(miss.length?' Brakuje limitów: '+miss.join(', ')+'. Do tego czasu część odpowiedzi to „Zapytaj lekarza”.':'')+(LABS.some(k=>n[k]&&n[k]!==old[k])&&(!n.databadan||n.databadan===old.databadan)?' Wpisz też datę tych badań.':'')
  }catch{st.textContent='Nie udało się zapisać. Spróbuj ponownie.'}lock(false);keep()};
+
+// Pierwsze uruchomienie, wielkość tekstu i odłożone przypomnienie o wynikach
+let conf={},step=0;
+const saveConf=x=>{conf={...conf,...x};save('conf',conf)};
+const SIZES=[[100,'Zwykły'],[125,'Duży'],[150,'Bardzo duży']];
+function setSize(n,keepIt){document.documentElement.style.fontSize=n===100?'':n+'%';if(keepIt)saveConf({size:n});
+ const html=SIZES.map(([v,t])=>`<button type="button" data-size="${v}" aria-pressed="${v===n}"${v===n?' class="main"':''}>${t}</button>`).join('');for(const e of document.querySelectorAll('#sizes,#obsizes'))e.innerHTML=html}
+function drawStale(){const t=ready==='ok'?labsNote(prof,new Date(),conf.snooze):'';$('stale').hidden=!t;$('stale').innerHTML=t?`<h3>Wyniki badań</h3><p>${t}</p><div class="row"><button type="button" class="main" id="newlabs">Wpisz nowe wyniki</button><button type="button" id="later">Przypomnij za 2 tygodnie</button></div>`:''}
+const field=(k,hint='',type='text')=>{const f=F.find(q=>q[0]===k);return`<div class="f"><label for="o-${k}">${f[1]}</label>${f[2]==='a'?`<textarea id="o-${k}" maxlength="4000">${esc(prof[k]||'')}</textarea>`:`<input id="o-${k}" type="${type}" maxlength="40"${type==='text'?' inputmode="decimal"':''} value="${esc(prof[k]||'')}"${hint?` aria-describedby="d-${k}"`:''}>`}${hint?`<span id="d-${k}">${hint}</span>`:''}</div>`};
+const OB=[
+ ['Witaj',()=>'<p>Ta aplikacja podpowiada, czy danie pasuje do diety przy chorej wątrobie, nerkach i cukrzycy. Nie zastępuje lekarza.</p><p><b>Najlepiej ustawcie ją razem z opiekunem.</b> Przygotujcie zalecenia od lekarza lub dietetyka i listę leków. Zajmie to kilka minut.</p><h3 id="obst">Jaki tekst dobrze się czyta?</h3><div class="row" role="group" aria-labelledby="obst" id="obsizes"></div>'],
+ ['Limity od lekarza',()=>'<p>Przepisz liczby od lekarza lub dietetyka. <b>Jeśli jakiejś nie znasz, zostaw puste pole i zapytaj na wizycie.</b> Nie zgaduj.</p>'+field('l_sol','Chodzi o sól, nie o sód. 2 g sodu to 5 g soli.')+field('l_pot','Na przykład 2000. Wpisz w miligramach.')+field('l_bia')+field('l_cuk','Na jeden posiłek, nie na cały dzień. 1 wymiennik (WW) to 10 g.')],
+ ['Leki, alergie i wyniki',()=>'<p>Aplikacja ostrzeże przed jedzeniem, które nie pasuje do tych danych.</p>'+field('leki')+field('alergie')+field('potas','Ostatni wynik z krwi. Możesz pominąć.')+field('databadan','','date')],
+ ['Pory leków',()=>'<p>O tych godzinach aplikacja zapyta, czy leki są wzięte. Puste pole oznacza brak przypomnienia.</p>'+['Rano','W południe','Wieczorem'].map((t,i)=>`<div class="f"><label for="ot${i}">${t}</label><input type="time" id="ot${i}" value="${slot(i)}"></div>`).join('')],
+ ['Ikona na telefonie',()=>'<p>Dodaj aplikację do ekranu telefonu. Będzie się otwierać jednym dotknięciem, także bez internetu.</p>'+(matchMedia('(display-mode:standalone)').matches?'<p><b>Ikona już jest dodana.</b></p>':IOS?'<p><b>iPhone:</b> w Safari naciśnij Udostępnij (kwadrat ze strzałką), a potem „Do ekranu początkowego”.</p><p>Zrób to teraz, przed końcem ustawiania. Aplikacja z ikony może mieć osobną pamięć, więc jeśli otworzy się pusta, ustaw ją w niej jeszcze raz.</p>':'<p><b>Android:</b> w Chrome naciśnij trzy kropki, a potem „Dodaj do ekranu głównego”.</p>')],
+ ['Gotowe',()=>{const m=LIM.filter(([,q])=>!lim[q]).map(([k])=>F.find(f=>f[0]===k)[1].split(' (')[0].toLowerCase());return(m.length?`<p><b>Brakuje limitów: ${m.join(', ')}.</b> Do tego czasu część odpowiedzi to „Zapytaj lekarza”. Możesz je dopisać w Profilu.</p>`:'<p>Wszystkie limity są wpisane.</p>')+'<p>Wpisz nazwę dania i naciśnij „Sprawdź”. Zielony to można, żółty to mało lub po zmianie, czerwony to nie.</p><p>W Profilu można włączyć czat i zdjęcia kodem rodziny.</p>'}]];
+const slot=i=>leki.t.find(t=>(t<'11:00'?0:t<'16:00'?1:2)===i)||'';
+function ob(n){step=n;go('start',1);$('obn').textContent=`Krok ${n+1} z ${OB.length}`;$('obh').textContent=OB[n][0];
+ $('obf').innerHTML=OB[n][1]()+`<p id="obs" role="alert"></p><div class="row"><button class="main">${n===0?'Zaczynamy':n===OB.length-1?'Sprawdź pierwsze danie':'Dalej'}</button>${n?'<button type="button" id="obback">Wróć</button>':''}${n<OB.length-1?`<button type="button" id="obskip">${n?'Pomiń ten krok':'Pomiń, zrobię to później'}</button>`:''}</div>`;
+ setSize(conf.size||100);scrollTo(0,0);$('obh').focus({preventScroll:true})}
+const obEnd=()=>{saveConf({seen:1});go('check',1);if(first)show(D[0],{example:1});scrollTo(0,0);$('q').focus({preventScroll:true})};
+$('obf').onsubmit=async e=>{e.preventDefault();const ks=[...$('obf').querySelectorAll('[id^="o-"]')].map(x=>x.id.slice(2)),n={...prof};
+ for(const k of ks){const v=$('o-'+k).value.trim();if(v)n[k]=v;else delete n[k]}
+ const wrong=LIM.filter(([k,q])=>ks.includes(k)&&n[k]&&!limitOf(q,n[k])).map(([k])=>k);if(ks.includes('potas')&&n.potas&&!(num(n.potas)>=1&&num(n.potas)<=10))wrong.push('potas');
+ if(wrong.length){$('obs').textContent='Sprawdź liczbę i jednostkę: '+wrong.map(k=>F.find(f=>f[0]===k)[1]).join(', ')+'. Ta wartość wygląda na pomyłkę.';$('o-'+wrong[0]).focus();return}
+ try{if(ks.length){if(store)await store.profile.set(n);prof=n;for(const k of ks)dirty.delete('p-'+k);fill()}
+  if($('ot0')){const old=leki.t.filter(t=>![0,1,2].some(i=>slot(i)===t)),t={...leki,t:cleanTimes([...old,...[0,1,2].map(i=>$('ot'+i).value)])};if(store)await store.pills.set(t);leki=t;drawTimes(leki.t);drawPills()}
+ }catch{$('obs').textContent='Nie udało się zapisać. Spróbuj ponownie.';return}
+ step===OB.length-1?obEnd():ob(step+1)};
 
 $('f').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return $('q').focus();if(busy)return;
  if(ready==='wait'){say('Wczytuję profil…');await loaded;say('')}
@@ -299,6 +332,12 @@ let armed=0;$('clear').onclick=()=>{if(!armed){armed=1;$('clear').textContent='N
 $('ingok').onclick=()=>{const o={n:pend.n,ing:checked(),oth:pend.oth};own=[o,...own.filter(x=>norm(x.n)!==norm(o.n))].slice(0,100);save('dishes',{list:own});show(addOwn(o))};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='eat')addFood()
+ else if(b.dataset.ob){await loaded;ob(+b.dataset.ob)}
+ else if(b.id==='obback')ob(step-1)
+ else if(b.id==='obskip')step?ob(step+1):obEnd()
+ else if(b.dataset.size){const box=b.parentNode;setSize(+b.dataset.size,1);box.querySelector('.main').focus()}
+ else if(b.id==='newlabs'){go('prof');$('p-databadan').scrollIntoView({block:'center'});$('p-databadan').focus({preventScroll:true})}
+ else if(b.id==='later'){const d=new Date();d.setDate(d.getDate()+14);saveConf({snooze:dayKey(d)});drawStale();$('q').focus({preventScroll:true})}
  else if(b.id==='uneat'){diary.food={...diary.food,[dayKey(new Date())]:todayList().slice(0,-1)};saveDiary();$('ate').innerHTML='<h3>Dzienniczek</h3><p>Cofnięte.</p><button type="button" id="eat">Zjedzone</button>';$('eat').focus({preventScroll:true})}
  else if(b.dataset.fdel){diary.food={...diary.food,[dayKey(new Date())]:todayList().filter((_,i)=>i!==+b.dataset.fdel)};saveDiary();drawDay();meals()}
  else if(b.dataset.wdel){const w={...diary.w};delete w[b.dataset.wdel];diary.w=w;saveDiary();drawWeight()}
@@ -325,15 +364,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const load=async()=>{if(!window.claude?.use){ready='ok';return}
  const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),id=db&&user?await user.id():null;
  if(!id){ready='ok';return}
- const at=k=>db.doc('data/users/'+id+'/'+k),[p,h,o,l,y]=await Promise.all(['profile','history','dishes','pills','diary'].map(k=>at(k).get()));
- if([p,h,o,l,y].some(x=>!x.exists&&x.metadata?.fromCache))throw 0;
- prof=p.exists?{...p.data()}:{};hist=h.exists?[...(h.data().n||[])]:[];own=o.exists?[...(o.data().list||[])]:[];own.forEach(addOwn);if(y.exists)diary={food:y.data().food||{},w:y.data().w||{}};setToday();if(l.exists)leki={t:cleanTimes(l.data().t),log:l.data().log||{}};
- store={profile:at('profile'),history:at('history'),dishes:at('dishes'),pills:at('pills'),diary:at('diary')};ready='ok'};
-const loaded=Promise.race([load(),new Promise((_,r)=>setTimeout(r,12000))]).catch(()=>{ready='err'}).then(()=>{if(ready==='err'){store=null}setLim();drawHist();drawPills();drawTimes(leki.t);if(ready==='err')say('Nie udało się wczytać profilu, dlatego odpowiedzi będą niepełne. Odśwież stronę.');if(view==='prof')fill()});
+ const at=k=>db.doc('data/users/'+id+'/'+k),[p,h,o,l,y,c]=await Promise.all(['profile','history','dishes','pills','diary','conf'].map(k=>at(k).get()));
+ if([p,h,o,l,y,c].some(x=>!x.exists&&x.metadata?.fromCache))throw 0;
+ prof=p.exists?{...p.data()}:{};hist=h.exists?[...(h.data().n||[])]:[];own=o.exists?[...(o.data().list||[])]:[];own.forEach(addOwn);if(y.exists)diary={food:y.data().food||{},w:y.data().w||{}};setToday();if(l.exists)leki={t:cleanTimes(l.data().t),log:l.data().log||{}};if(c.exists)conf={...c.data()};
+ store={profile:at('profile'),history:at('history'),dishes:at('dishes'),pills:at('pills'),diary:at('diary'),conf:at('conf')};ready='ok'};
+const loaded=Promise.race([load(),new Promise((_,r)=>setTimeout(r,12000))]).catch(()=>{ready='err'}).then(()=>{if(ready==='err'){store=null}setLim();setSize(conf.size||100);drawHist();drawPills();drawTimes(leki.t);if(ready==='err')say('Nie udało się wczytać profilu, dlatego odpowiedzi będą niepełne. Odśwież stronę.');if(view==='prof')fill()});
 const keep=()=>window.claude?.hot?.snapshot?.(()=>({f:[...dirty].map(i=>[i,$(i)?.value]),chat,view,q:$('q').value,m:$('msg').value,c:cur&&!first?cur.q||cur.n:''}));
 addEventListener('input',e=>{if(e.target.id?.startsWith('p-'))dirty.add(e.target.id);keep()});
 const start=async s=>{s=s||{};for(const[i,v]of s.f||[])if($(i)){$(i).value=v;dirty.add(i)}chat=s.chat||[];$('q').value=s.q||'';$('msg').value=s.m||'';hints();keep();
  go('check',1);show(D[0],{example:1});$('q').value=s.q||'';hints();
- await loaded;if(first)show(D[0],{example:1}),$('q').value=s.q||'';if(s.c&&find(s.c))show(find(s.c));if(['meals','chat','prof'].includes(s.view))go(s.view)};
+ await loaded;if(first)show(D[0],{example:1}),$('q').value=s.q||'';if(ready==='ok'&&store&&empty()&&!conf.seen&&!s.view)return ob(0);if(s.c&&find(s.c))show(find(s.c));if(['meals','chat','prof'].includes(s.view))go(s.view)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script></body></html>

@@ -16,14 +16,14 @@ const swap = (from, to) => {
 const script = html.slice(html.indexOf('<script>{') + 8, html.lastIndexOf('</script>'));
 swap('<script>' + script + '</script>', '<script src="/app.js"></script>');
 swap('<script>\n/*REGULY*/\n</script>', '<script src="/reguly.js"></script>');
-swap(html.match(/<meta name="claude:search"[^>]*>/)[0], '<meta name="description" content="Sprawdź, czy danie pasuje do diety przy chorej wątrobie, nerkach i cukrzycy. Prototyp z przykładowymi ocenami.">\n<meta name="robots" content="noindex">');
+swap(html.match(/<meta name="claude:search"[^>]*>/)[0], '<meta name="description" content="Sprawdź, czy danie pasuje do diety przy chorej wątrobie, nerkach i cukrzycy. Ocena według limitów od lekarza.">\n<meta name="robots" content="noindex">');
 swap(html.match(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/)[0], `<meta name="theme-color" content="#7d1844">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/ikona-192.png"><link rel="apple-touch-icon" href="/ikona-180.png">
 <script src="/platform.js"></script>`);
 swap('<style>\n:root{', `<style>
 @font-face{font-family:Figtree;src:url(/figtree-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Figtree;src:url(/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193}
-html:not(.ai) :is([data-go=chat],.ai-only,#f .pick){display:none}html:not(.ai) nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+html:not(.ai) :is([data-go=chat],.ai-only,#f .pick){display:none}
 :root{`);
 swap('<div class="note"><h3>Najłatwiej: dodaj zdjęcia</h3>', '<div class="note ai-only" id="photos"><h3 tabindex="-1">Najłatwiej: dodaj zdjęcia</h3>');
 swap('<form id="pf"></form></section>', `<form id="pf"></form>
